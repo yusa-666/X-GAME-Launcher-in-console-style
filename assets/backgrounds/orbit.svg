@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+ <defs>
+  <radialGradient id="space" cx="65%" cy="65%" r="75%"><stop stop-color="#fedaff"/><stop offset=".28" stop-color="#9d5ded"/><stop offset=".63" stop-color="#252264"/><stop offset="1" stop-color="#050823"/></radialGradient>
+  <radialGradient id="sphere" cx="24%" cy="17%" r="90%"><stop stop-color="#080822"/><stop offset=".73" stop-color="#1f1455"/><stop offset=".92" stop-color="#7651cd"/><stop offset="1" stop-color="#fff0ff"/></radialGradient>
+  <pattern id="dots" width="217" height="193" patternUnits="userSpaceOnUse"><path stroke="white" stroke-linecap="round" stroke-width="2" d="M10 22h0M65 95h0M196 55h0M131 135h1M23 167h0M143 26h0M174 182h0"/></pattern>
+  <g id="rings" fill="none" stroke="#f8d6ff"><ellipse rx="748" ry="79" stroke-width="3"/><ellipse rx="705" ry="68" stroke-width="12" opacity=".53"/><ellipse rx="638" ry="58" stroke-width="5"/><ellipse rx="581" ry="49" opacity=".4" stroke-width="10"/></g>
+  <clipPath id="front"><rect x="-780" width="1560" height="150"/></clipPath>
+ </defs>
+ <rect width="1600" height="900" fill="url(#space)"/><rect width="1600" height="900" fill="url(#dots)"/><rect width="1800" height="1000" transform="rotate(13) scale(.67)" opacity=".7" fill="url(#dots)"/>
+ <circle cx="454" cy="284" r="47" fill="url(#sphere)"/>
+ <g transform="translate(1060 325) rotate(-23)"><use href="#rings"/><circle r="289" fill="url(#sphere)"/><use href="#rings" clip-path="url(#front)"/></g>
+ <path fill="#492685" d="M0 559L191 624 330 576 427 651 589 622 793 685 953 649 1083 676 1203 637 1321 665 1549 512 1600 523V900H0Z"/>
+ <path fill="#21174b" d="M0 482L147 557 174 605 309 633 409 694 613 663 805 734 1172 702 1440 608 1600 554V900H0Z"/>
+ <path fill="#080821" d="M0 561L104 594 223 695 534 737 751 824 1123 763 1244 711 1331 708 1475 620 1600 610V900H0Z"/>
+</svg>

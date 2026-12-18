@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:">
+  <title>X-GAME Quick Resume</title>
+  <link rel="stylesheet" href="styles/quick-resume.css">
+</head>
+<body data-tab="home">
+  <div class="qr-scrim" id="qr-scrim"></div>
+
+  <!-- Top right: status icons and the big clock (like the guide panel) -->
+  <div class="qr-top" aria-hidden="true">
+    <div class="qr-status" id="qr-status"></div>
+    <div class="qr-clock" id="qr-clock">--:--</div>
+  </div>
+
+  <!-- Shortcut hints to the right of the panel -->
+  <div class="qr-guide" id="qr-guide" aria-hidden="true"></div>
+
+  <aside class="qr-panel" id="qr-panel" aria-hidden="true">
+    <nav class="qr-tabs" id="qr-tabs">
+      <div class="qr-tab is-active" data-tab="home" id="qr-tab-home" title="Главная"></div>
+      <div class="qr-tab" data-tab="capture" id="qr-tab-capture" title="Захват и запись"></div>
+      <div class="qr-tab" data-tab="music" id="qr-tab-music"></div>
+      <span class="qr-tab-ink" id="qr-tab-ink"></span>
+      <span class="qr-tabs-hint"><i class="qr-glyph g-l1">L1</i><i class="qr-glyph g-r1">R1</i></span>
+      <span class="qr-avatar" id="qr-avatar"></span>
+    </nav>
+
+    <header class="qr-heading"><strong id="qr-heading"></strong><span id="qr-player"></span></header>
+    <div class="qr-pages">
+      <div class="qr-track" id="qr-track">
+        <!-- Tab 1: running game, close, recent games, Home + bottom dock -->
+        <section class="qr-page" data-page="home">
+          <div class="qr-scroll" id="qr-home-scroll">
+            <div class="qr-scroll-inner qr-stagger" id="qr-home"></div>
+          </div>
+          <div class="qr-dock qr-stagger" id="qr-dock">
+            <div class="qr-focus qr-dock-btn" data-action="sheet" data-arg="notifications" data-key="dock-notifications" style="--i:10" title="Уведомления">
+              <span data-icon="bell"></span><span class="qr-count" id="qr-notif-count"></span>
+            </div>
+            <div class="qr-focus qr-dock-btn" data-action="sheet" data-arg="search" data-key="dock-search" style="--i:11" title="Поиск">
+              <span data-icon="search"></span>
+            </div>
+            <div class="qr-focus qr-dock-btn" data-action="sheet" data-arg="volume" data-key="dock-volume" style="--i:12" title="Звук">
+              <span data-icon="volume" id="qr-dock-volume-ic"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: capture (screenshot, NVIDIA recording) -->
+        <section class="qr-page" data-page="capture">
+          <div class="qr-scroll" id="qr-capture-scroll">
+            <div class="qr-scroll-inner qr-stagger" id="qr-capture"></div>
+          </div>
+        </section>
+        <section class="qr-page" data-page="music">
+          <div class="qr-scroll"><div class="qr-scroll-inner" id="qr-music"></div></div>
+        </section>
+      </div>
+
+      <!-- Shared sheet for notifications / search / volume, opened from the dock -->
+      <section class="qr-sheet" id="qr-sheet" aria-hidden="true">
+        <header class="qr-sheet-head">
+          <span id="qr-sheet-icon"></span>
+          <span class="qr-sheet-title" id="qr-sheet-title"></span>
+          <span class="qr-sheet-sub" id="qr-sheet-sub"></span>
+        </header>
+        <div class="qr-sheet-body" id="qr-sheet-scroll">
+          <div class="qr-scroll-inner" id="qr-sheet-body"></div>
+        </div>
+        <footer class="qr-sheet-foot" id="qr-sheet-foot"></footer>
+      </section>
+    </div>
+  </aside>
+
+  <div class="qr-toast" id="qr-toast" role="status" aria-live="polite"></div>
+  <div class="qr-flash" id="qr-flash"></div>
+
+  <script src="js/i18n-en.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/quick-resume.js"></script>
+</body>
+</html>

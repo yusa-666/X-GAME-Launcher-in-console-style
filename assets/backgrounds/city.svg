@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#08082f"/><stop offset=".34" stop-color="#552482"/><stop offset=".61" stop-color="#fa427b"/><stop offset="1" stop-color="#170a44"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff27c"/><stop offset="1" stop-color="#ff4693"/></linearGradient>
+  <pattern id="lights" width="29" height="43" patternUnits="userSpaceOnUse"><path fill="#44e4ff" d="M1 2h12v4H1zm15 9h9v4h-9zM1 31h12v4H1Z"/></pattern>
+  <pattern id="blocks" width="406" height="690" patternUnits="userSpaceOnUse" y="220"><path fill="#100e38" d="M0 160H72V47h16V30h40v17h15v217h42V125h76v80h40V95h77v119h28v480H0Z"/><path fill="url(#lights)" d="M88 65h44v370H88ZM10 184h47v244H10Zm304-71h56v328h-56Z"/><path fill="#fa39b7" d="M70 44h5v291h-5zm115 81h76v8h-76zm0 17h76v5h-76zm116-47h5v275h-5z"/></pattern>
+ </defs>
+ <rect width="1600" height="900" fill="url(#sky)"/><circle cx="943" cy="391" r="234" fill="url(#sun)"/>
+ <path stroke="#b93883" d="M708 340h470m-480 22h490m-490 23h490" stroke-width="6"/><path stroke="#ca3982" d="M703 412h480m-470 32h460m-455 33h440" stroke-width="14"/>
+ <rect x="0" y="220" width="2400" height="680" transform="translate(0 240) scale(.7)" fill="url(#blocks)" opacity=".42"/>
+ <rect x="0" y="220" width="1600" height="680" fill="url(#blocks)"/>
+ <path fill="#080a25" d="M0 145h116v221h79v199h165v-83h98v129h168v101h407V592h113V480h128v133h75V314h106V168h145v732H0Z"/>
+ <path fill="url(#lights)" opacity=".7" d="M0 160h101v700H0ZM369 502h81v270h-81ZM1478 209h119v631h-119ZM1158 500h80v267h-80Z"/>
+ <path stroke="#0aeaff" stroke-width="6" fill="none" d="M116 145v412m234 86h267v141m733-465v370m105-520h150"/><path stroke="#ff198e" stroke-width="9" fill="none" d="M0 401h188v240m945-39h-85v169m324-369h135"/>
+</svg>

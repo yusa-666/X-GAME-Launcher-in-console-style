@@ -1,0 +1,64 @@
+.who-screen {
+  position: fixed; inset: 0; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-rows: 13vh 1fr 13vh; grid-template-columns: minmax(0,1fr);
+  color: #fff; background: #101414; animation: who-in .38s var(--ease-xbox) both;
+}
+.who-bg {
+  position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 72% 82% at 52% 108%, #12693280, transparent 78%),
+    radial-gradient(ellipse 68% 60% at 47% 40%, #263931, transparent), linear-gradient(135deg,#121a18,#0d1112 80%);
+}
+.who-bg::before, .who-bg::after {
+  content: ''; position: absolute; width: 160vw; height: 70vw; left: -60vw; bottom: 8vh;
+  border-radius: 50%; transform: rotate(11deg); box-shadow: 0 1px 0 #a2ffce10, 0 4rem 9rem #5aff9d09;
+}
+.who-bg::after { left: 5vw; transform: rotate(-15deg); bottom: 15vh; }
+.who-top, .who-hints { display: flex; align-items: center; padding: 0 5vw; }
+.who-top { justify-content: space-between; }
+.who-brand, .who-hint { display: flex; align-items: center; gap: .8rem; }
+.who-brand { font-size: 1.22rem; font-weight: 600; }
+.who-logo { width: 2.65rem; height: 2.65rem; background: center / contain no-repeat url('../../../assets/icon.ico'); }
+.who-clock { text-align: right; font-variant-numeric: tabular-nums; }
+.who-time { font-size: 2.1rem; font-weight: 300; }
+.who-date { font-size: 1rem; color: #cfdbd5; }
+.who-date::first-letter { text-transform: uppercase; }
+.who-main { align-self: center; min-width: 0; text-align: center; padding-bottom: 3rem; }
+.who-title { font: 300 4rem/1.2 'Segoe UI Light', var(--font); letter-spacing: -.1rem; }
+.who-row {
+  display: flex; justify-content: safe center; gap: 1rem; overflow: auto hidden;
+  padding: 5rem 3rem 2rem; scroll-padding-inline: 3rem;
+}
+.who-card {
+  flex: 0 0 15.5rem; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  transition: transform .22s var(--ease-xbox), opacity .18s; scroll-margin-inline: 1rem;
+}
+.who-card.focused { outline: none !important; box-shadow: none !important; }
+.who-pic {
+  width: 11.8rem; height: 11.8rem; position: relative; display: grid; place-items: center;
+  border-radius: 50%; background: #39413f; box-shadow: 0 .55rem 1.5rem #0004;
+  transition: transform .24s var(--ease-xbox), background .18s;
+}
+.who-pic .who-pic-av { width: 100%; height: 100%; }
+.who-pic-extra { background: #ffffff17; box-shadow: inset 0 0 0 1px #ffffff14; }
+.who-pic-extra svg { width: 88%; color: #f5f8f6; }
+.who-ring { position: absolute; inset: -.57rem; border: .32rem solid white; border-radius: 50%; opacity: 0; transition: opacity .16s; }
+.who-card.focused .who-ring { opacity: 1; box-shadow: 0 0 2rem color-mix(in srgb,var(--accent) 32%,transparent); }
+.who-card.focused .who-pic { transform: translateY(-.55rem) scale(1.1); }
+.who-card.focused .who-pic-extra { background: #107c10; }
+.who-card:hover:not(.focused) .who-pic { transform: scale(1.04); }
+.who-name, .who-sub { width: 100%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.who-name { font-size: 1.65rem; margin-top: 1.95rem; color: #e2e6e4; }
+.who-card.focused .who-name { color: white; font-weight: 600; }
+.who-sub { margin-top: .45rem; font-size: 1.02rem; color: #bfcbc6; }
+.who-sub i { display: inline-block; width: .55rem; height: .55rem; background: #69e982; border-radius: 50%; margin: 0 .48rem .08rem 0; }
+.who-hints { gap: 2.15rem; font-size: 1.13rem; }
+.who-key { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; background: #f5f6f5; border-radius: 50%; color: #151917; font-size: 1.22rem; }
+.who-key.wide { width: auto; min-width: 1.9rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.01em; }
+.who-ver { margin-left: auto; opacity: .54; font-size: .9rem; }
+#app.who-active > :is(#base-root,#hints) { opacity: 0; }
+#app.who-entering > :is(#base-root,#hints) { animation: who-in .5s var(--ease-xbox) both; }
+.who-leaving .who-screen { animation: who-in .4s ease-in reverse both; }
+.who-chosen { transform: scale(1.07); }
+.who-row:has(.who-chosen) .who-card:not(.who-chosen) { opacity: .25; }
+@keyframes who-in { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: none; } }
+.reduce-motion :is(.who-screen,.who-screen *,#app.who-entering > *) { animation: none !important; transition: none !important; }

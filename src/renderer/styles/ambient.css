@@ -1,0 +1,285 @@
+/* X-GAME — animated (ambient) backgrounds */
+
+#ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: screen;
+  contain: strict;
+}
+
+#ambient-bg.amb-fading { opacity: 0; }
+#ambient-bg:empty { display: none; }
+
+#ambient-bg i,
+#ambient-bg svg {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.ambient-paused #ambient-bg *,
+.reduce-motion #ambient-bg * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Aurora ---------- */
+
+.amb-aurora i {
+  width: 90vw;
+  height: 55vh;
+  left: -10vw;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.38;
+  transform-origin: 50% 50%;
+}
+
+.amb-aurora .amb-a1 {
+  top: -12vh;
+  background: linear-gradient(90deg, transparent, #18d26e 30%, #0fb5a8 60%, transparent);
+  animation: amb-aurora-1 18s ease-in-out infinite alternate;
+}
+
+.amb-aurora .amb-a2 {
+  top: 4vh;
+  left: 20vw;
+  background: linear-gradient(90deg, transparent, #2a7bff 35%, #7a4dff 70%, transparent);
+  opacity: 0.3;
+  animation: amb-aurora-2 24s ease-in-out infinite alternate;
+}
+
+.amb-aurora .amb-a3 {
+  top: 18vh;
+  background: linear-gradient(90deg, transparent, #107c10 40%, #36e0a0 70%, transparent);
+  opacity: 0.24;
+  animation: amb-aurora-3 30s ease-in-out infinite alternate;
+}
+
+@keyframes amb-aurora-1 {
+  0% { transform: translate3d(-6vw, 0, 0) rotate(-6deg) scaleY(0.8); }
+  100% { transform: translate3d(10vw, 6vh, 0) rotate(4deg) scaleY(1.15); }
+}
+
+@keyframes amb-aurora-2 {
+  0% { transform: translate3d(8vw, -2vh, 0) rotate(5deg) scale(1); }
+  100% { transform: translate3d(-12vw, 8vh, 0) rotate(-7deg) scale(1.2); }
+}
+
+@keyframes amb-aurora-3 {
+  0% { transform: translate3d(0, 4vh, 0) rotate(2deg) scaleX(1.1); opacity: 0.18; }
+  100% { transform: translate3d(14vw, -4vh, 0) rotate(-3deg) scaleX(0.9); opacity: 0.32; }
+}
+
+/* ---------- Waves ---------- */
+
+.amb-wave {
+  left: 0;
+  bottom: 0;
+  width: 200vw;
+  height: 38vh;
+  color: #107c10;
+}
+
+.amb-wave-1 {
+  opacity: 0.22;
+  animation: amb-wave 26s linear infinite;
+}
+
+.amb-wave-2 {
+  height: 30vh;
+  color: #0e6fb8;
+  opacity: 0.18;
+  animation: amb-wave 34s linear infinite reverse;
+}
+
+.amb-wave-3 {
+  height: 22vh;
+  color: #1fd17a;
+  opacity: 0.14;
+  animation: amb-wave 20s linear infinite;
+  animation-delay: -6s;
+}
+
+@keyframes amb-wave {
+  0% { transform: translate3d(0, 0, 0) scaleY(1); }
+  50% { transform: translate3d(-50vw, 0, 0) scaleY(1.12); }
+  100% { transform: translate3d(-100vw, 0, 0) scaleY(1); }
+}
+
+/* ---------- Particles ---------- */
+
+.amb-p {
+  left: var(--x);
+  bottom: -12px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #b9ffcf;
+  box-shadow: 0 0 10px rgba(130, 255, 170, 0.8);
+  opacity: 0;
+  animation: amb-rise var(--d) linear infinite;
+  animation-delay: var(--dl);
+}
+
+@keyframes amb-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.7; }
+  85% { opacity: 0.5; }
+  100% { transform: translate3d(var(--dx), -110vh, 0); opacity: 0; }
+}
+
+/* ---------- Nebula ---------- */
+
+.amb-nebula i:not(.amb-stars) {
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(100px);
+}
+
+.amb-nebula .amb-n1 {
+  left: -20vmax;
+  top: -25vmax;
+  background: radial-gradient(circle, rgba(140, 60, 255, 0.55), transparent 65%);
+  animation: amb-neb-1 32s ease-in-out infinite alternate;
+}
+
+.amb-nebula .amb-n2 {
+  right: -25vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, rgba(16, 124, 16, 0.55), transparent 65%);
+  animation: amb-neb-2 38s ease-in-out infinite alternate;
+}
+
+.amb-nebula .amb-n3 {
+  left: 30vw;
+  top: 20vh;
+  width: 45vmax;
+  height: 45vmax;
+  background: radial-gradient(circle, rgba(30, 140, 255, 0.4), transparent 65%);
+  animation: amb-neb-3 44s ease-in-out infinite alternate;
+}
+
+.amb-nebula .amb-stars {
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 68%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 44% 38%, #fff, transparent),
+    radial-gradient(1px 1px at 61% 82%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 73% 16%, #fff, transparent),
+    radial-gradient(1px 1px at 86% 54%, #fff, transparent),
+    radial-gradient(1px 1px at 93% 88%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 6% 78%, #fff, transparent);
+  opacity: 0.5;
+  animation: amb-twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes amb-neb-1 { to { transform: translate3d(14vw, 10vh, 0) scale(1.2); } }
+@keyframes amb-neb-2 { to { transform: translate3d(-16vw, -12vh, 0) scale(1.15); } }
+@keyframes amb-neb-3 { to { transform: translate3d(-12vw, 8vh, 0) scale(0.85); } }
+@keyframes amb-twinkle { from { opacity: 0.25; } to { opacity: 0.6; } }
+
+/* ---------- Settings picker ---------- */
+
+.amb-chip-preview {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: -4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.amb-chip-aurora { background: linear-gradient(135deg, #18d26e, #2a7bff); }
+.amb-chip-waves { background: linear-gradient(180deg, #0e6fb8, #107c10); }
+.amb-chip-particles { background: radial-gradient(circle, #b9ffcf 20%, #1b3a24 70%); }
+.amb-chip-nebula { background: linear-gradient(135deg, #8c3cff, #107c10); }
+
+/* ---------- Animated background swatches (Settings → Оформление профиля) ---------- */
+
+.amb-swatch { background: #0b120b; }
+.amb-swatch span { z-index: 1; }
+
+.amb-thumb {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background-size: 220% 220%;
+}
+
+.amb-thumb-off {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 6px, transparent 6px 12px), #141614;
+}
+
+.amb-thumb-aurora {
+  background-image: linear-gradient(120deg, #04140c 0%, #18d26e 35%, #0fb5a8 55%, #2a7bff 75%, #120a2a 100%);
+  animation: amb-thumb-pan 5s ease-in-out infinite alternate;
+}
+
+.amb-thumb-waves {
+  background-image: linear-gradient(170deg, #031018 0%, #052235 40%, #0e6fb8 65%, #107c10 85%, #1fd17a 100%);
+  animation: amb-thumb-pan 4s ease-in-out infinite alternate;
+}
+
+.amb-thumb-particles {
+  background-color: #07140b;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, #b9ffcf, transparent),
+    radial-gradient(2px 2px at 60% 70%, #b9ffcf, transparent),
+    radial-gradient(1.5px 1.5px at 80% 20%, #b9ffcf, transparent),
+    radial-gradient(1.5px 1.5px at 40% 85%, #b9ffcf, transparent),
+    radial-gradient(2px 2px at 90% 55%, #b9ffcf, transparent);
+  background-size: 100% 40px;
+  animation: amb-thumb-rise 3s linear infinite;
+}
+
+.amb-thumb-nebula {
+  background-image:
+    radial-gradient(circle at 25% 35%, rgba(140, 60, 255, 0.85), transparent 55%),
+    radial-gradient(circle at 75% 70%, rgba(16, 124, 16, 0.85), transparent 55%),
+    linear-gradient(#05040c, #05040c);
+  background-size: 160% 160%;
+  animation: amb-thumb-pan 6s ease-in-out infinite alternate;
+}
+
+@keyframes amb-thumb-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes amb-thumb-rise {
+  from { background-position: 0 0; }
+  to { background-position: 0 -40px; }
+}
+
+.amb-badge {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.35rem;
+  z-index: 1;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: rgba(16, 124, 16, 0.9);
+  box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.5);
+}
+
+.reduce-motion .amb-thumb { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #ambient-bg * { animation-play-state: paused !important; }
+  .amb-thumb { animation: none; }
+}

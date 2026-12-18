@@ -1,0 +1,78 @@
+/* Launcher <-> game transitions (PS button). The window opacity is animated by the main process; the page adds
+   a light motion on top of it. Only transform and opacity are animated (GPU-composited): a filter/blur on the
+   whole screen dropped frames on every transition. */
+
+@keyframes xpc-content-in {
+  from { opacity: 0; transform: scale(1.035); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes xpc-content-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0.35; transform: scale(0.975); }
+}
+
+@keyframes xpc-veil-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes xpc-glow {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 0.5; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+body.xpc-enter #base-root,
+body.xpc-enter #hints {
+  animation: xpc-content-in 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 45%;
+  will-change: transform, opacity;
+}
+
+body.xpc-leave { pointer-events: none; }
+
+body.xpc-leave #base-root,
+body.xpc-leave #hints,
+body.xpc-leave #overlay-root {
+  animation: xpc-content-out 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* Dark vignette that lifts as Home arrives. */
+body.xpc-enter::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 50%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.9));
+  animation: xpc-veil-out 420ms ease-out forwards;
+  will-change: opacity;
+}
+
+/* Soft green bloom from the centre when Home opens over the game. */
+body.xpc-enter::before {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 80vmax;
+  height: 80vmax;
+  margin: -40vmax 0 0 -40vmax;
+  z-index: 2147483647;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(93, 194, 30, 0.4) 0%, rgba(16, 124, 16, 0.16) 35%, transparent 65%);
+  animation: xpc-glow 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.xpc-enter #base-root, body.xpc-enter #hints,
+  body.xpc-leave #base-root, body.xpc-leave #hints, body.xpc-leave #overlay-root,
+  body.xpc-enter::before, body.xpc-enter::after {
+    animation-duration: 1ms !important;
+  }
+}

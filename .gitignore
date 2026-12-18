@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Local toolchain, caches and test artifacts
+.tools/
+.cache/
+
+# Build output and packaged captures
+dist/
+Captures/
+
+# Logs and local configs
+*.log
+npm-debug.log*
+config.json
+gamebar-guard.json
+.DS_Store
+Thumbs.db

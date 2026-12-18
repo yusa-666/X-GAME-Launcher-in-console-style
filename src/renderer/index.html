@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: file:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X-GAME</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/views.css">
+  <link rel="stylesheet" href="styles/overlays.css">
+  <link rel="stylesheet" href="styles/who.css">
+  <link rel="stylesheet" href="styles/setup.css">
+  <link rel="stylesheet" href="styles/ambient.css">
+  <link rel="stylesheet" href="styles/motion.css">
+  <link rel="stylesheet" href="styles/media.css">
+  <link rel="stylesheet" href="styles/transitions.css">
+  <link rel="stylesheet" href="styles/menus.css">
+</head>
+<body>
+  <div id="app" class="app booting">
+    <div id="bg-root" class="bg-root" aria-hidden="true">
+      <div id="bg-theme" class="bg-layer bg-theme"></div>
+      <div id="bg-game" class="bg-layer bg-game bg-art"></div>
+      <div id="bg-game-next" class="bg-layer bg-game bg-art"></div>
+      <div class="bg-scrim"></div>
+      <div class="bg-vignette"></div>
+    </div>
+    <div id="base-root" class="base-root">
+      <header id="topbar" class="topbar" data-nav-scope="topbar"></header>
+      <main id="view" class="view" data-nav-scope="content"></main>
+    </div>
+    <div id="hints" class="hints"></div>
+    <div id="overlay-root" class="overlay-root"></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="boot" class="boot-screen" aria-hidden="true">
+      <canvas class="boot-particles"></canvas>
+      <div class="boot-stage">
+        <span class="boot-aura"></span>
+        <span class="boot-halo"></span>
+        <span class="boot-halo boot-halo-2"></span>
+        <span class="boot-flare"></span>
+        <span class="boot-logo-wrap">
+          <img class="boot-logo" src="../../assets/icon.png" alt="">
+          <span class="boot-shine"><i></i></span>
+        </span>
+        <span class="boot-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="boot-progress"><span class="boot-ring"></span></div>
+      <div class="boot-text"><span class="brand-word">X-GAME</span></div>
+    </div>
+  </div>
+  <script src="js/i18n-en.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/focus.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/overlays.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/views-settings.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/actions-forms.js"></script>
+  <script src="js/actions-settings.js"></script>
+  <script src="js/who.js"></script>
+  <script src="js/setup.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/display.js"></script>
+  <script src="js/app-core.js"></script>
+  <script src="js/boot.js"></script>
+</body>
+</html>

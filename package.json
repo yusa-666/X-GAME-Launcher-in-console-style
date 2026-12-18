@@ -1,0 +1,30 @@
+{
+  "name": "x-game",
+  "productName": "X-GAME",
+  "version": "1.0.5-beta",
+  "description": "A fullscreen console-style launcher for Windows 11 with DualShock 4 support",
+  "main": "src/main/entry.js",
+  "author": "yusa-666",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "start:windowed": "node tools/dev.js",
+    "brand": "node tools/build-brand.js",
+    "build:bridge": "node tools/build-bridge.js",
+    "build:winhelper": "node tools/build-winhelper.js",
+    "test": "node tests/smoke.js",
+    "test:packaged": "node tests/smoke.js --packaged",
+    "test:onboarding": "node tests/onboarding.js",
+    "test:profile": "node tests/profile-style.js",
+    "test:i18n": "node tests/i18n.js",
+    "package": "node tools/package.js",
+    "test:music": "node tests/quick-music.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0",
+    "playwright-core": "1.66.0",
+    "sharp": "0.35.6"
+  }
+}
