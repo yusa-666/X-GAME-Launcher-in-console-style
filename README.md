@@ -4,14 +4,17 @@
 
 <p><img src="assets/icon.png" width="104" alt="X-GAME emblem"></p>
 
-A full-screen "console" launcher for Windows 11 with an original dark interface, DualShock 4 support
-without DS4Windows, tabs, player profiles, background process cleanup and clean game launching (including
-Fortnite from Epic Games). The library contains **only games that are actually installed** (discovered in
-Epic Games Launcher and Steam) and **games you add manually** with your own covers — there is no built-in
-catalog of someone else's games. Written with Electron 45 + Node.js (main process) and plain HTML/CSS/JS
-(interface), packaged into a standalone `.exe` with no installation required. The launcher always requests
-administrator rights (the standard Windows UAC prompt appears on launch) so games and anti-cheat bootstrappers
-start with the required privileges.
+A full-screen "console" launcher for Windows 11 with an original dark interface, tabs, player profiles,
+background process cleanup and clean game launching. It is made for **any game** you can start on Windows:
+installed Epic Games and Steam titles are discovered automatically, and you can add any `.exe`, `.lnk` or
+`.bat` with your own cover. It is made for **any input** as well: Xbox/XInput pads, DualShock 4 (no DS4Windows
+needed), DualSense and generic gamepads through the Windows Gamepad API, plus keyboard and mouse. The library
+contains **only games that are actually installed** (discovered in Epic Games Launcher and Steam) and
+**games you add manually** with your own covers — there is no built-in catalog of someone else's games.
+Written with Electron 45 + Node.js (main process) and plain HTML/CSS/JS (interface), packaged into a
+standalone `.exe` with no installation required. The launcher always requests administrator rights (the
+standard Windows UAC prompt appears on launch) so games and anti-cheat bootstrappers start with the required
+privileges.
 
 On first launch, a **setup wizard** opens in English (the default language): first a **required language selection**
 step (English or Russian, can't be skipped), then a welcome screen, player profile creation (name, tag, avatar,
@@ -28,26 +31,42 @@ be skipped after the language is chosen; the language can also be changed later 
 > computer and shows only what was found there or added by you. It does not bypass anti-cheat systems and does
 > not install games.
 
+## Screenshots
+
+Real screenshots of the launcher: first-run setup, profiles, Home, Guide, Control Center, Settings and the
+boot sequence.
+
+<p align="center">
+  <img src="docs/screenshots/setup.png" width="49%" alt="First-run setup: language selection">
+  <img src="docs/screenshots/profiles.png" width="49%" alt="Profile picker">
+  <img src="docs/screenshots/home.png" width="49%" alt="Home screen">
+  <img src="docs/screenshots/guide.png" width="49%" alt="Guide menu">
+  <img src="docs/screenshots/control-center.png" width="49%" alt="Control Center">
+  <img src="docs/screenshots/settings.png" width="49%" alt="Settings">
+  <img src="docs/screenshots/boot.png" width="49%" alt="X-GAME boot sequence">
+</p>
+
 ---
 
 ## Table of Contents
 
-1. [Features](#features)
-2. [Quick Start](#quick-start)
-3. [Controls](#controls)
-4. [DualShock 4 and Built-in DS4](#dualshock-4-and-built-in-ds4)
-5. [Library, Epic / Fortnite, Steam](#library-epic--fortnite-steam)
-6. [Background Process Cleanup](#background-process-cleanup)
-7. [Interface, Tabs and Profiles](#interface-tabs-and-profiles)
-8. [Settings](#settings)
-9. [Windows Shell Mode (Shell Replacement)](#windows-shell-mode-shell-replacement)
-10. [Built-in Wi-Fi and Bluetooth Menus](#built-in-wi-fi-and-bluetooth-menus)
-11. [Power, Desktop and Exit](#power-desktop-and-exit)
-12. [Data, Logs and Environment Variables](#data-logs-and-environment-variables)
-13. [Building from Source](#building-from-source)
-14. [Project Structure](#project-structure)
-15. [Third-Party Components and Licenses](#third-party-components-and-licenses)
-16. [Limitations and Honest Disclaimers](#limitations-and-honest-disclaimers)
+1. [Screenshots](#screenshots)
+2. [Features](#features)
+3. [Quick Start](#quick-start)
+4. [Controls](#controls)
+5. [DualShock 4 and Built-in DS4](#dualshock-4-and-built-in-ds4)
+6. [Library, Epic / Fortnite, Steam](#library-epic--fortnite-steam)
+7. [Background Process Cleanup](#background-process-cleanup)
+8. [Interface, Tabs and Profiles](#interface-tabs-and-profiles)
+9. [Settings](#settings)
+10. [Windows Shell Mode (Shell Replacement)](#windows-shell-mode-shell-replacement)
+11. [Built-in Wi-Fi and Bluetooth Menus](#built-in-wi-fi-and-bluetooth-menus)
+12. [Power, Desktop and Exit](#power-desktop-and-exit)
+13. [Data, Logs and Environment Variables](#data-logs-and-environment-variables)
+14. [Building from Source](#building-from-source)
+15. [Project Structure](#project-structure)
+16. [Third-Party Components and Licenses](#third-party-components-and-licenses)
+17. [Limitations and Honest Disclaimers](#limitations-and-honest-disclaimers)
 
 ---
 
