@@ -731,3 +731,28 @@ body.qr-capturing .qr-toast { transition: none !important; opacity: 0 !important
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 .qr-avatar .avatar, .qr-avatar .avatar svg { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+
+/* ==========================================================================
+   NOVA design port for the Quick Resume window
+   ========================================================================== */
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../../../assets/fonts/opensans-latin.woff2") format("woff2");
+}
+:root {
+  --qr-green: #4dabf7;
+  --qr-green-2: #8fe3ff;
+  --qr-green-glow: rgba(77, 171, 247, 0.55);
+  --qr-panel: rgba(28, 29, 33, 0.95);
+  --qr-panel-2: rgba(23, 24, 28, 0.97);
+  --qr-line: rgba(255, 255, 255, 0.08);
+  --qr-tile: rgba(255, 255, 255, 0.07);
+  --qr-tile-hi: rgba(255, 255, 255, 0.13);
+  --qr-text: #ffffff;
+  --qr-dim: rgba(255, 255, 255, 0.6);
+  --qr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html, body { font-family: "Open Sans", "Segoe UI", system-ui, sans-serif; }

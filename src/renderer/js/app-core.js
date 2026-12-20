@@ -12,7 +12,7 @@
   { id: 'settings', label: T("Настройки"), icon: 'settings' }];
 
   const BACKGROUNDS = [
-  { id: 'emerald', label: T("Изумруд") },
+  { id: 'emerald', label: T("NOVA") },
   { id: 'midnight', label: T("Полночь") },
   { id: 'violet', label: T("Неон") },
   { id: 'ember', label: T("Закат") },
@@ -515,6 +515,8 @@
       if (!TABS.some((t) => t.id === tab)) return;
       const changed = this.S.tab !== tab;
       this.S.tab = tab;
+      const appEl = document.getElementById('app');
+      if (appEl) appEl.classList.toggle('tab-settings', tab === 'settings');
       Sound.play(changed ? 'tab' : 'select');
       const layer = Focus.layer('base');
       this.renderTopbar();
@@ -1279,7 +1281,7 @@
         if (askProfile && XB.Who && Array.isArray(S.config.profiles) && S.config.profiles.length) XB.Who.open();
       };
 
-      // The splash is a designed ~6.8 s intro (original console-style wake-up): never cut it
+      // The splash is a designed ~6.9 s intro (NOVA-style boot sequence): never cut it
       // short when the backend is faster. Tests opt out with XBOX_FAST_BOOT=1 so they don't wait on it.
       const fastBoot = Boolean(S.app && S.app.fastBoot);
       if (fastBoot) {
@@ -1290,7 +1292,7 @@
           if (XB.Music) XB.Music.sync();
         }));
       } else {
-        const bootWait = Math.max(0, 6800 - (performance.now() - bootT0));
+        const bootWait = Math.max(0, 6900 - (performance.now() - bootT0));
         setTimeout(() => {try {Sound.play('startup');} catch {/* ignore */}}, 50);
         setTimeout(() => {
           const app = document.getElementById('app');

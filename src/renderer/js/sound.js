@@ -8,7 +8,7 @@
     enabled: true,
     ctx: null,
     master: null,
-    masterLevel: 0.3,
+    masterLevel: 0.17,
     gameMuted: false, // while a game is in the foreground the launcher is silent
 
     /** Mute/unmute the whole launcher instantly (used while a game is running). */
@@ -36,29 +36,7 @@
         const ctx = this.ctx;
         this.master = ctx.createGain();
         this.master.gain.value = this.gameMuted ? 0 : this.masterLevel;
-        // Round off the highs: console UI sounds are soft, never hissy.
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 6200;
-        lp.Q.value = 0.2;
-        this.master.connect(lp);
-        lp.connect(ctx.destination);
-        // Small room so blips get a short tail instead of a hard click.
-        const delay = ctx.createDelay(0.5);
-        delay.delayTime.value = 0.085;
-        const damp = ctx.createBiquadFilter();
-        damp.type = 'lowpass';
-        damp.frequency.value = 2800;
-        const fb = ctx.createGain();
-        fb.gain.value = 0.2;
-        const wet = ctx.createGain();
-        wet.gain.value = 0.12;
-        lp.connect(delay);
-        delay.connect(damp);
-        damp.connect(fb);
-        fb.connect(delay);
-        delay.connect(wet);
-        wet.connect(ctx.destination);
+        this.master.connect(ctx.destination);
       } catch {
         this.ctx = null;
       }
@@ -120,70 +98,53 @@
       if (!this.enabled || this.gameMuted) return;
       if (!this.ensure()) return;
       switch (name) {
-        case 'move': // focus tick: barely there, repeats often
-          this.tone(1108.73, 0, 0.028, 'sine', 0.085);
-          this.tone(1661.2, 0, 0.016, 'sine', 0.035);
+        case 'move': // focus tick
+          this.tone(1480, 0, 0.045, 'triangle', 0.16, 1240);
+          this.noise(0, 0.018, 0.035, 'bandpass', 5200, 5200, 1.2, 0.004);
           break;
-        case 'select': // A: short rising third with a warm confirmation tail
-          this.tone(392, 0, 0.085, 'triangle', 0.055, 523.25, 0.006);
-          this.tone(659.25, 0.012, 0.12, 'sine', 0.15, 783.99, 0.008);
-          this.bell(987.77, 0.055, 0.28, 0.095);
+        case 'select': // confirm
+          this.tone(587.33, 0, 0.09, 'sine', 0.3);
+          this.tone(880, 0.045, 0.16, 'sine', 0.22);
           break;
-        case 'back': // B: soft falling answer
-          this.tone(493.88, 0, 0.085, 'sine', 0.14, 369.99, 0.006);
-          this.bell(293.66, 0.055, 0.22, 0.075);
+        case 'back':
+          this.tone(440, 0, 0.16, 'triangle', 0.2, 293.66);
           break;
         case 'open': // dialog / overlay opens
-          this.tone(440, 0, 0.12, 'sine', 0.12, 659.25, 0.008);
-          this.tone(659.25, 0.045, 0.16, 'sine', 0.095);
-          this.bell(880, 0.075, 0.32, 0.085);
+          this.tone(330, 0, 0.22, 'sine', 0.18, 660);
+          this.noise(0, 0.09, 0.04, 'bandpass', 2400, 4200, 1.2, 0.01);
           break;
-        case 'tab': // section change: quick airy sweep into a soft two-note glide
-          this.noise(0, 0.085, 0.016, 'bandpass', 1100, 3400, 1.1, 0.012);
-          this.tone(523.25, 0, 0.105, 'sine', 0.12, 659.25, 0.006);
-          this.tone(783.99, 0.045, 0.15, 'sine', 0.07, 987.77, 0.016);
+        case 'tab': // section change: same airy sweep as open
+          this.tone(330, 0, 0.22, 'sine', 0.15, 660);
+          this.noise(0, 0.09, 0.032, 'bandpass', 2400, 4200, 1.2, 0.01);
           break;
         case 'close':
-          this.tone(783.99, 0, 0.11, 'sine', 0.12, 523.25, 0.006);
-          this.bell(523.25, 0.055, 0.26, 0.075);
+          this.tone(560, 0, 0.2, 'sine', 0.16, 300);
           break;
         case 'toggle':
-          this.tone(1046.5, 0, 0.05, 'sine', 0.16);
-          this.tone(1568, 0.015, 0.1, 'sine', 0.07);
+          this.tone(740, 0, 0.06, 'sine', 0.22);
+          this.tone(1110, 0.04, 0.09, 'sine', 0.18);
           break;
-        case 'error': // low, soft "bonk" - no harsh sawtooth
-          this.tone(207.65, 0, 0.16, 'triangle', 0.16, 185);
-          this.tone(155.56, 0.09, 0.22, 'sine', 0.12, 146.83);
+        case 'error':
+          this.tone(196, 0, 0.14, 'square', 0.09);
           break;
-        case 'notify': // toast: two-note bell
-          this.bell(880, 0, 0.55, 0.15);
-          this.bell(1174.66, 0.13, 0.8, 0.12);
+        case 'notify': // toast: soft two-note chime
+          this.tone(392, 0, 0.5, 'sine', 0.12);
+          this.tone(523.25, 0.13, 0.5, 'sine', 0.09);
           break;
-        case 'launch': // game starts: rising sparkle over a warm pad
-          this.tone(146.83, 0, 0.9, 'triangle', 0.07, 220, 0.15);
-          this.bell(293.66, 0.02, 0.35, 0.12);
-          this.bell(440, 0.14, 0.45, 0.1);
-          this.bell(587.33, 0.28, 0.8, 0.09);
+        case 'launch': // game starts
+          this.tone(164.8, 0, 0.7, 'sawtooth', 0.07, 659.25);
+          this.tone(329.6, 0.06, 0.8, 'sine', 0.06, 1318.5);
+          this.tone(82.4, 0.02, 1.0, 'sine', 0.22);
+          this.noise(0, 0.5, 0.05, 'bandpass', 500, 5000, 0.7, 0.05);
           break;
-        case 'startup': // console power-on: rising riser as the rings converge, soft impact as the
-                        // emblem locks in, then a short confirm chime while the bar fills
-          this.noise(0, 1.9, 0.05, 'bandpass', 300, 2600, 1, 0.5);
-          this.tone(43.65, 0, 2.6, 'sine', 0.15, 87.31, 0.3);
-          this.tone(110, 1.55, 0.5, 'sine', 0.16, 55, 0.01);
-          this.tone(55, 1.55, 1.1, 'triangle', 0.09, 32.7, 0.01);
-          this.bell(440, 2.6, 0.5, 0.1);
-          this.bell(659.25, 2.75, 0.6, 0.08);
-          this.bell(880, 2.9, 0.9, 0.065);
-          this.tone(1318.5, 3.55, 0.7, 'sine', 0.03, null, 0.6);
+        case 'startup': // boot emblem: low warm drone under the logo reveal
+          this.tone(73.42, 0, 1.6, 'sine', 0.3, null, 0.25);
+          this.tone(146.83, 0.05, 1.4, 'sine', 0.12, null, 0.3);
+          this.tone(220, 0.1, 1.2, 'sine', 0.06, null, 0.35);
           break;
-        case 'boot': // setup finished: slow D-major bloom
-          this.tone(73.42, 0, 2.2, 'sine', 0.1, null, 0.4);
-          this.tone(110, 0, 2, 'triangle', 0.06, null, 0.35);
-          this.tone(146.83, 0, 1.8, 'sine', 0.05, null, 0.3);
-          this.bell(369.99, 0.35, 1.4, 0.08);
-          this.bell(440, 0.5, 1.5, 0.07);
-          this.bell(587.33, 0.7, 1.6, 0.06);
-          this.tone(1318.5, 1, 1, 'sine', 0.02);
+        case 'boot': // particles phase / setup finished: slow major bloom with air
+          [261.63, 329.63, 392, 523.25].forEach((f, i) => this.tone(f, i * 0.09, 2.2, 'sine', 0.1 - i * 0.012, null, 0.4));
+          this.noise(0.2, 1.8, 0.05, 'bandpass', 900, 6500, 0.5, 0.4);
           break;
         default:
           this.tone(880, 0, 0.05, 'sine', 0.18);
