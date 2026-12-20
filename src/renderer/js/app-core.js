@@ -515,7 +515,7 @@
       if (!TABS.some((t) => t.id === tab)) return;
       const changed = this.S.tab !== tab;
       this.S.tab = tab;
-      Sound.play(changed ? 'open' : 'select');
+      Sound.play(changed ? 'tab' : 'select');
       const layer = Focus.layer('base');
       this.renderTopbar();
       this.renderView();
@@ -1279,8 +1279,8 @@
         if (askProfile && XB.Who && Array.isArray(S.config.profiles) && S.config.profiles.length) XB.Who.open();
       };
 
-      // The splash is a designed 10 s intro (console-style wake-up): never cut it short when the
-      // backend is faster. Tests opt out with XBOX_FAST_BOOT=1 so they don't wait on it.
+      // The splash is a designed ~6.8 s intro (original console-style wake-up): never cut it
+      // short when the backend is faster. Tests opt out with XBOX_FAST_BOOT=1 so they don't wait on it.
       const fastBoot = Boolean(S.app && S.app.fastBoot);
       if (fastBoot) {
         startScreen();
@@ -1290,8 +1290,8 @@
           if (XB.Music) XB.Music.sync();
         }));
       } else {
-        const bootWait = Math.max(0, 10000 - (performance.now() - bootT0));
-        setTimeout(() => {try {Sound.play('startup');} catch {/* ignore */}}, 300);
+        const bootWait = Math.max(0, 6800 - (performance.now() - bootT0));
+        setTimeout(() => {try {Sound.play('startup');} catch {/* ignore */}}, 50);
         setTimeout(() => {
           const app = document.getElementById('app');
           if (app) app.classList.remove('booting');

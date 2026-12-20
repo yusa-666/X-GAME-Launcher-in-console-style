@@ -43,10 +43,10 @@
       const cx = w / 2;
       const cy = h / 2;
       const maxR = Math.min(w, h) * 0.46;
-      // The vortex gathers for ~6 s, then keeps a slow orbit around the sphere.
-      const gather = Math.min(1, Math.max(0, (t - 0.8) / 5.2));
+      // The drift gathers for ~2.4 s as the rings converge, then holds a slow orbit.
+      const gather = Math.min(1, Math.max(0, (t - 0.1) / 2.3));
       const ease = gather * gather * (3 - 2 * gather);
-      const appear = Math.min(1, t / 1.4);
+      const appear = Math.min(1, t / 1);
       for (const p of parts) {
         p.a += p.s * dt * (0.25 + ease * 1.5);
         const rr = maxR * p.r * (1 - 0.5 * ease) + Math.sin(t * 0.6 + p.wob) * 6;
@@ -84,7 +84,7 @@
       if (!appEl.classList.contains('booting')) finish();
     });
     obs.observe(appEl, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(finish, 20000);
+    setTimeout(finish, 12000);
   }
 
   function start() {

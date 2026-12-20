@@ -1,8 +1,8 @@
-/* Soft console-style UI sounds (WebAudio, no audio files needed).
+/* X-GAME — original console sound identity (WebAudio, no audio files needed).
  *
- * The palette follows a console guide: short, rounded sine "bells" with warm upper
- * partials, a gentle attack, a low-passed master and a tiny room tail - pleasant
- * at low volume, never piercing, even when navigation clicks repeat quickly. */
+ * Short, rounded sine/triangle ticks with a muted low end, a soft air layer on section
+ * changes and a tiny room tail: crisp enough for console navigation, calm at low volume
+ * and never piercing when the D-pad repeats quickly. */
 (function () {
   const Sound = {
     enabled: true,
@@ -121,25 +121,31 @@
       if (!this.ensure()) return;
       switch (name) {
         case 'move': // focus tick: barely there, repeats often
-          this.tone(1174.66, 0, 0.035, 'sine', 0.12);
-          this.tone(587.33, 0, 0.03, 'sine', 0.06);
+          this.tone(1108.73, 0, 0.028, 'sine', 0.085);
+          this.tone(1661.2, 0, 0.016, 'sine', 0.035);
           break;
-        case 'select': // A: soft rising fifth
-          this.tone(329.63, 0, 0.12, 'triangle', 0.08);
-          this.tone(659.25, 0, 0.09, 'sine', 0.22);
-          this.bell(987.77, 0.05, 0.32, 0.15);
+        case 'select': // A: short rising third with a warm confirmation tail
+          this.tone(392, 0, 0.085, 'triangle', 0.055, 523.25, 0.006);
+          this.tone(659.25, 0.012, 0.12, 'sine', 0.15, 783.99, 0.008);
+          this.bell(987.77, 0.055, 0.28, 0.095);
           break;
-        case 'back': // B: gentle fall
-          this.tone(493.88, 0, 0.08, 'sine', 0.2, 392);
-          this.bell(329.63, 0.06, 0.22, 0.09);
+        case 'back': // B: soft falling answer
+          this.tone(493.88, 0, 0.085, 'sine', 0.14, 369.99, 0.006);
+          this.bell(293.66, 0.055, 0.22, 0.075);
           break;
-        case 'open': // menu/dialog opens
-          this.tone(523.25, 0, 0.14, 'sine', 0.2, 783.99);
-          this.bell(783.99, 0.07, 0.34, 0.13);
+        case 'open': // dialog / overlay opens
+          this.tone(440, 0, 0.12, 'sine', 0.12, 659.25, 0.008);
+          this.tone(659.25, 0.045, 0.16, 'sine', 0.095);
+          this.bell(880, 0.075, 0.32, 0.085);
+          break;
+        case 'tab': // section change: quick airy sweep into a soft two-note glide
+          this.noise(0, 0.085, 0.016, 'bandpass', 1100, 3400, 1.1, 0.012);
+          this.tone(523.25, 0, 0.105, 'sine', 0.12, 659.25, 0.006);
+          this.tone(783.99, 0.045, 0.15, 'sine', 0.07, 987.77, 0.016);
           break;
         case 'close':
-          this.tone(783.99, 0, 0.12, 'sine', 0.18, 523.25);
-          this.bell(523.25, 0.06, 0.28, 0.1);
+          this.tone(783.99, 0, 0.11, 'sine', 0.12, 523.25, 0.006);
+          this.bell(523.25, 0.055, 0.26, 0.075);
           break;
         case 'toggle':
           this.tone(1046.5, 0, 0.05, 'sine', 0.16);
@@ -159,27 +165,16 @@
           this.bell(440, 0.14, 0.45, 0.1);
           this.bell(587.33, 0.28, 0.8, 0.09);
           break;
-        case 'startup': // console wake-up: sub swell, low impact, airy riser, dark warm chord
-          // Sub-bass floor: an open D/A fifth that swells slowly.
-          this.tone(36.71, 0, 8, 'sine', 0.16, null, 1.4);
-          this.tone(55, 0.3, 7.5, 'sine', 0.09, null, 1.6);
-          // Airy riser into the emblem reveal.
-          this.noise(0.2, 4.4, 0.045, 'bandpass', 180, 3200, 0.9, 2.4);
-          // Low impact as the emblem locks in.
-          this.tone(110, 2.2, 1.6, 'sine', 0.18, 36.71, 0.01);
-          this.tone(55, 2.2, 2.6, 'triangle', 0.1, 27.5, 0.02);
-          this.noise(2.2, 1.5, 0.07, 'lowpass', 900, 120, 0.7, 0.005);
-          // Sparse metallic shimmer with a long tail (quiet, not a jingle).
-          this.bell(293.66, 2.7, 3.6, 0.045);
-          this.bell(587.33, 3.1, 3.4, 0.03);
-          this.bell(880, 3.5, 3.2, 0.02);
-          // Dark D-minor bloom over the pedal.
-          this.bell(146.83, 3.2, 4.4, 0.09);
-          this.bell(174.61, 3.6, 4.1, 0.06);
-          this.bell(220, 3.9, 3.9, 0.065);
-          this.bell(293.66, 4.3, 3.5, 0.045);
-          // Soft high seal, then the tail dies under the UI.
-          this.tone(1174.66, 5.2, 2.4, 'sine', 0.012, null, 0.8);
+        case 'startup': // console power-on: rising riser as the rings converge, soft impact as the
+                        // emblem locks in, then a short confirm chime while the bar fills
+          this.noise(0, 1.9, 0.05, 'bandpass', 300, 2600, 1, 0.5);
+          this.tone(43.65, 0, 2.6, 'sine', 0.15, 87.31, 0.3);
+          this.tone(110, 1.55, 0.5, 'sine', 0.16, 55, 0.01);
+          this.tone(55, 1.55, 1.1, 'triangle', 0.09, 32.7, 0.01);
+          this.bell(440, 2.6, 0.5, 0.1);
+          this.bell(659.25, 2.75, 0.6, 0.08);
+          this.bell(880, 2.9, 0.9, 0.065);
+          this.tone(1318.5, 3.55, 0.7, 'sine', 0.03, null, 0.6);
           break;
         case 'boot': // setup finished: slow D-major bloom
           this.tone(73.42, 0, 2.2, 'sine', 0.1, null, 0.4);
