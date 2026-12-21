@@ -1,7 +1,7 @@
 /* X-GAME — views (part 3): Settings page and its five categories. */
 (function () {
   const XB = window.XB = window.XB || {};
-  const { icon, glyph, avatars } = XB;
+  const { icon, glyph } = XB;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const A = () => XB.App;
 
@@ -21,12 +21,40 @@
     return `<div class="keys-row"><span class="hint-glyph">${g}</span><span class="keys-label">${esc(label)}</span><span class="keys-desc">${desc}</span></div>`;
   }
 
+  /** Splits a category panel into NOVA sub-categories: one per .set-card group. */
+  function splitGroups(html) {
+    const src = String(html || '');
+    const starts = [];
+    const re = /<div class="set-card">/g;
+    let m;
+    while ((m = re.exec(src))) starts.push(m.index);
+    const out = [];
+    for (let i = 0; i < starts.length; i++) {
+      const chunk = src.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : src.length);
+      const t = /<div class="set-card-title">[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>/.exec(chunk);
+      const title = t ? t[1].replace(/<[^>]*>/g, '').trim() : '';
+      out.push({ title: title || T("Параметры"), html: chunk });
+    }
+    if (!out.length) out.push({ title: T("Параметры"), html: src });
+    return out;
+  }
+
   const Settings = {
     settingsHTML() {
       const App = A();
       const cat = App.S.settingsTab || 'game';
       const cats = App.SETTINGS_CATS || [];
-      const nav = cats.map((c) => `<button type="button" class="nv-set-item${cat === c.id ? ' nv-active' : ''}" role="tab" aria-selected="${cat === c.id}" data-focus="set-cat-${c.id}" data-action="settingsCat" data-arg="${c.id}"><span class="nv-set-ic">${icon(c.icon)}</span><span class="nv-set-label">${esc(c.title)}</span></button>`).join('');
+      const detail = App.S.settingsView === 'detail';
+      const bg = `<div class="nv-set-bg" aria-hidden="true"><i class="nv-set-glow"></i><i class="nv-set-beam"></i><i class="nv-set-glow2"></i><i class="nv-set-noise"></i></div>`;
+      const catInfo = cats.find((c) => c.id === cat) || {};
+      if (!detail) {
+        const list = cats.map((c) => `<button type="button" class="nv-set-item${cat === c.id ? ' nv-active' : ''}" role="tab" aria-selected="${cat === c.id}" data-focus="set-cat-${c.id}" data-action="settingsCat" data-arg="${c.id}"><span class="nv-set-ic">${icon(c.icon)}</span><span class="nv-set-label">${esc(c.title)}</span></button>`).join('');
+        return `<div class="nv-settings nv-settings-page">
+          ${bg}
+          <h1 class="nv-set-title">${esc(T("Настройки"))}</h1>
+          <div class="nv-set-root"><div class="nv-set-list">${list}</div></div>
+        </div>`;
+      }
       const builders = {
         game: () => this.gameSettingsHTML(),
         ds4: () => this.ds4SettingsHTML(),
@@ -35,12 +63,15 @@
         about: () => this.aboutSettingsHTML()
       };
       const panel = (builders[cat] || builders.game)();
-      return `<div class="nv-settings nv-settings-page">
-        <div class="nv-set-bg" aria-hidden="true"><i class="nv-set-glow"></i><i class="nv-set-beam"></i><i class="nv-set-glow2"></i><i class="nv-set-noise"></i></div>
-        <h1 class="nv-set-title">${esc(T("Настройки"))}</h1>
-        <div class="nv-set-layout">
-          <div class="nv-set-subs set-nav" role="tablist" aria-label="${esc(T("Настройки"))}">${nav}</div>
-          <div class="nv-set-rows set-panel" id="set-panel">${panel}</div>
+      const groups = splitGroups(panel);
+      const sub = Math.max(0, Math.min(Number(App.S.settingsSub) || 0, groups.length - 1));
+      const subs = groups.map((g, i) => `<button type="button" class="nv-set-sub${i === sub ? ' nv-focus' : ''}" data-focus="set-sub-${i}" data-action="settingsSub" data-arg="${i}"><span>${esc(g.title)}</span></button>`).join('');
+      return `<div class="nv-settings nv-settings-page nv-detail">
+        ${bg}
+        <h1 class="nv-set-title">${esc(catInfo.title || T("Настройки"))}</h1>
+        <div class="nv-set-detail">
+          <div class="nv-set-subs set-nav" role="tablist" aria-label="${esc(catInfo.title || T("Настройки"))}">${subs}</div>
+          <div class="nv-set-rows set-panel" id="set-panel">${groups[sub] ? groups[sub].html : ''}</div>
         </div>
       </div>`;
     },
@@ -151,28 +182,10 @@
     interfaceSettingsHTML() {
       const App = A();
       const iface = App.S.config.settings.interface;
-      const p = App.activeProfile();
-      const customBg = Boolean(p.backgroundDataUrl);
-      const bgs = App.BACKGROUNDS.map((b) => `<button type="button" class="bg-swatch${!customBg && p.background === b.id ? ' active' : ''}" style="background-image:url('../../assets/backgrounds/${b.id}.svg')" data-focus="set-bg-${b.id}" data-action="setBg" data-arg="${b.id}" title="${esc(b.label)}"><span>${esc(b.label)}</span></button>`).join('');
-      const bgCustomButtons = `<button type="button" class="btn btn-soft btn-sm" data-focus="set-bg-custom" data-action="setBgCustom">${icon('image')}<span>${customBg ? T("Заменить свою обложку") : T("Своя обложка 16:9")}</span></button>${customBg ? T`<button type="button" class="btn btn-ghost btn-sm" data-focus="set-bg-clear" data-action="setBgClear">${icon('x')}<span>Убрать свою обложку</span></button>` : ''}`;
-      const accents = (avatars.ACCENTS || []).map((c, i) => T`<button type="button" class="accent-swatch${String(p.accent).toLowerCase() === c.toLowerCase() ? ' active' : ''}" style="background:${c}" data-focus="set-accent-${i}" data-action="setAccent" data-arg="${c}" title="${c}" aria-label="Акцентный цвет ${c}"></button>`).join('');
-      const ambCur = XB.Ambient && XB.Ambient.currentId ? XB.Ambient.currentId() : iface.animatedBackground || 'off';
-      const ambs = (XB.Ambient && XB.Ambient.LIST || []).map((a) => `<button type="button" class="bg-swatch amb-swatch${ambCur === a.id ? ' active' : ''}" data-focus="set-amb-${a.id}" data-action="setAmbient" data-arg="${a.id}" title="${esc(a.label)}"><i class="amb-thumb amb-thumb-${a.id}" aria-hidden="true"></i>${a.id === 'off' ? '' : T("<em class=\"amb-badge\">Анимированный</em>")}<span>${esc(a.id === 'off' ? T("Без анимации") : a.label)}</span></button>`).join('');
       const windowed = Boolean(App.S.app && App.S.app.windowed);
       const curLang = iface.language === 'ru' ? 'ru' : 'en';
       const langChip = (id, label) => `<button type="button" class="filter-chip${curLang === id ? ' active' : ''}" data-focus="set-if-lang-${id}" data-action="setLanguage" data-arg="${id}">${esc(label)}</button>`;
       return T`<div class="set-card">
-          <div class="set-card-title">${icon('palette')}<span>Оформление профиля «${esc(p.name)}»</span></div>
-          <div class="set-card-sub">Фон и акцентный цвет хранятся в профиле: у каждого игрока своё оформление главного экрана.</div>
-          <div class="set-row"><div class="set-row-text"><div class="set-row-title">Фон главного экрана</div><div class="set-row-desc">Встроенный пресет или своя широкая обложка 16:9. Свой фон хранится в профиле и виден на главном экране, когда у выбранной игры не задана её обложка главного экрана.</div></div></div>
-          <div class="bg-swatches" style="padding:.15rem 0 .7rem">${bgs}</div>
-          <div class="set-actions" style="padding-top:0">${bgCustomButtons}</div>
-          <div class="set-row"><div class="set-row-text"><div class="set-row-title">Анимированный фон</div><div class="set-row-desc">Живой анимированный слой поверх фона главного экрана. Хранится в профиле; при включённом «Уменьшить анимацию» не показывается.</div></div></div>
-          <div class="bg-swatches amb-swatches" style="padding:.15rem 0 .7rem">${ambs}</div>
-          <div class="set-row"><div class="set-row-text"><div class="set-row-title">Акцентный цвет</div><div class="set-row-desc">Подсветка фокуса, кнопок и индикаторов</div></div></div>
-          <div class="accent-row" style="padding:.35rem 0 .2rem">${accents}</div>
-        </div>
-        <div class="set-card">
           <div class="set-card-title">${icon('monitor')}<span>Интерфейс и экран</span></div>
           <div class="set-row"><div class="set-row-text"><div class="set-row-title">${T("Язык интерфейса")}</div><div class="set-row-desc">${T("Язык экранов и сообщений лаунчера. Применяется сразу.")}</div></div><div class="filter-row" style="flex-wrap:wrap;padding:.35rem 0">${langChip('ru', 'Русский')}${langChip('en', 'English')}</div></div>
           ${toggleRow(T("Звуки интерфейса"), T("Короткие синтезированные щелчки навигации и запуска"), 'set-if-sounds', 'interface.sounds', iface.sounds !== false)}

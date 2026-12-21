@@ -136,7 +136,10 @@
         case 'library':return 'lib-filter-all';
         case 'search':return 'search-field';
         case 'media':return 'media-filter-all';
-        case 'settings':return `set-cat-${App && App.S.settingsTab || 'game'}`;
+        case 'settings': {
+          const S = App && App.S || {};
+          return S.settingsView === 'detail' ? `set-sub-${S.settingsSub || 0}` : `set-cat-${S.settingsTab || 'game'}`;
+        }
         default:return null;
       }
     },

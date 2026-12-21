@@ -62,7 +62,7 @@
       library: { games: [], counts: { total: 0, installed: 0, epic: 0, steam: 0, local: 0 } },
       system: clone(EMPTY_SYSTEM), ds4: {}, shell: {}, autostart: false, ds4Windows: {},
       wifi: null, bt: null,
-      settingsTab: 'game', tab: 'home', session: { phase: 'idle' }, heroId: null,
+      settingsTab: 'game', settingsView: 'root', settingsSub: 0, tab: 'home', session: { phase: 'idle' }, heroId: null,
       libraryFilter: 'all', searchQuery: ''
     },
 
@@ -517,6 +517,7 @@
       if (!TABS.some((t) => t.id === tab)) return;
       const changed = this.S.tab !== tab;
       this.S.tab = tab;
+      if (tab === 'settings' && changed) {this.S.settingsView = 'root';this.S.settingsSub = 0;}
       const appEl = document.getElementById('app');
       if (appEl) {
         appEl.classList.toggle('tab-settings', tab === 'settings');
@@ -611,6 +612,16 @@
           }
         }
         if (Focus.scopeOf(el) === 'content' && f) this._lastContentKey = f;
+        if (this.S.tab === 'settings' && this.S.settingsView === 'detail' && f.startsWith('set-sub-') && !this._subSwitch) {
+          const idx = Math.max(0, parseInt(f.slice('set-sub-'.length), 10) || 0);
+          if (this.S.settingsSub !== idx) {
+            this._subSwitch = true;
+            this.S.settingsSub = idx;
+            this.refreshBase();
+            this._subSwitch = false;
+            return;
+          }
+        }
         if (f.startsWith('tile-') && el.dataset.arg) this.selectHero(el.dataset.arg);
       }
     },
@@ -645,37 +656,49 @@
 
       if (scope !== 'content' || !view) return null;
 
-      // ----- Settings: category list on the left, option panel on the right -----
+      // ----- Settings: NOVA's two levels (category list -> subcategories + rows) -----
       if (tab === 'settings') {
+        const mode = this.S.settingsView === 'detail' ? 'detail' : 'root';
         const navEl = cur.closest('.set-nav');
         const panelEl = cur.closest('#set-panel');
-        if (navEl) {
-          const cats = this.navVisible(navEl);
-          const idx = cats.indexOf(cur);
-          if (dir === 'up') {
-            if (idx <= 0) return layer.root.querySelector('[data-focus="tab-settings"]') || false;
-            return cats[idx - 1] || false;
+        if (mode === 'root') {
+          if (dir === 'left' || dir === 'right') return false;
+          if (navEl) {
+            const cats = this.navVisible(navEl);
+            const idx = cats.indexOf(cur);
+            if (dir === 'up') {
+              if (idx <= 0) return layer.root.querySelector('[data-focus="tab-settings"]') || false;
+              return cats[idx - 1] || false;
+            }
+            if (dir === 'down') return idx >= 0 && idx < cats.length - 1 ? cats[idx + 1] : false;
           }
-          if (dir === 'down') return idx >= 0 && idx < cats.length - 1 ? cats[idx + 1] : false;
+          return null;
+        }
+        if (navEl) {
+          const subs = this.navVisible(navEl);
+          const idx = subs.indexOf(cur);
+          if (dir === 'up') return idx > 0 ? subs[idx - 1] : false;
+          if (dir === 'down') return idx >= 0 && idx < subs.length - 1 ? subs[idx + 1] : false;
           if (dir === 'left') return false;
           if (dir === 'right') {
             const panel = document.getElementById('set-panel') || panelEl;
             return this.navVisible(panel)[0] || false;
           }
+          return null;
         }
         if (panelEl) {
           const pels = this.navVisible(panelEl);
+          const activeSub = document.querySelector(`[data-focus="set-sub-${this.S.settingsSub || 0}"]`);
           if (dir === 'left') {
             const left = Focus.findNext(cur, 'left', pels, { sameScope: false });
-            if (left) return left;
-            const active = navEl || document.querySelector('.set-nav');
-            const cat = active && this.navVisible(active).find((e) => Focus.keyOf(e) === `set-cat-${this.S.settingsTab || 'game'}`) ||
-            active && this.navVisible(active).find((e) => e.classList.contains('active')) ||
-            null;
-            return cat || false;
+            return left || activeSub || false;
           }
+          if (dir === 'up') {
+            const up = Focus.findNext(cur, 'up', pels, { sameScope: false });
+            return up || activeSub || false;
+          }
+          if (dir === 'down') return Focus.findNext(cur, 'down', pels, { sameScope: false, fallback: true }) || false;
           if (dir === 'right') return Focus.findNext(cur, 'right', pels, { sameScope: false }) || false;
-          return Focus.findNext(cur, dir, pels, { sameScope: false, fallback: true }) || false;
         }
       }
 
@@ -839,6 +862,7 @@
       const top = Focus.top();
       if (!top) return;
       if (top.id === 'base') {
+        if (this.S.tab === 'settings' && this.settingsBack()) return;
         if (this.S.tab !== 'home') {Sound.play('back');this.setTab('home');}
         return;
       }
@@ -849,6 +873,25 @@
       }
       if (!silent) Sound.play('back');
       Overlays.back(top.id);
+    },
+
+    /** NOVA's Settings back stack: rows -> subcategories -> category list -> Home. */
+    settingsBack() {
+      const S = this.S;
+      if (S.settingsView !== 'detail') return false;
+      const el = Focus.currentEl;
+      const inRows = Boolean(el && el.closest && el.closest('#set-panel'));
+      Sound.play('back');
+      if (inRows) {
+        const sub = document.querySelector(`[data-focus="set-sub-${S.settingsSub || 0}"]`);
+        if (sub) Focus.focusEl(sub, { sound: false, scroll: false });
+        return true;
+      }
+      S.settingsView = 'root';
+      S.settingsSub = 0;
+      this.refreshBase();
+      this.focusBase(`set-cat-${S.settingsTab || 'game'}`);
+      return true;
     },
 
     openSearch() {

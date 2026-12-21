@@ -22,11 +22,22 @@
       const key = String(id || '');
       if (!App0.SETTINGS_CATS.some((c) => c.id === key)) return;
       App0.S.settingsTab = key;
+      App0.S.settingsView = 'detail';
+      App0.S.settingsSub = 0;
       Sound().play('select');
       App0.refreshBase();
       const view = document.getElementById('view');
       if (view) view.scrollTop = 0;
-      App0.focusBase(`set-cat-${key}`);
+      App0.focusBase('set-sub-0');
+    },
+
+    settingsSub(i) {
+      const App0 = App();
+      const idx = Math.max(0, parseInt(i, 10) || 0);
+      App0.S.settingsSub = idx;
+      Sound().play('select');
+      App0.refreshBase();
+      App0.focusBase(`set-sub-${idx}`);
     },
 
     async setLanguage(id) {
