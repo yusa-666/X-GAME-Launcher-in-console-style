@@ -599,6 +599,17 @@
       }
       if (layerId === 'base' && el) {
         const f = el.dataset.focus || '';
+        // NOVA's Settings root list selects the category as the cursor moves over it.
+        if (this.S.tab === 'settings' && f.startsWith('set-cat-') && !this._catSwitch) {
+          const cat = f.slice('set-cat-'.length);
+          if (this.S.settingsTab !== cat) {
+            this._catSwitch = true;
+            this.S.settingsTab = cat;
+            this.refreshBase();
+            this._catSwitch = false;
+            return;
+          }
+        }
         if (Focus.scopeOf(el) === 'content' && f) this._lastContentKey = f;
         if (f.startsWith('tile-') && el.dataset.arg) this.selectHero(el.dataset.arg);
       }
@@ -657,7 +668,7 @@
           if (dir === 'left') {
             const left = Focus.findNext(cur, 'left', pels, { sameScope: false });
             if (left) return left;
-            const active = navEl || document.querySelector('.settings-layout .set-nav');
+            const active = navEl || document.querySelector('.set-nav');
             const cat = active && this.navVisible(active).find((e) => Focus.keyOf(e) === `set-cat-${this.S.settingsTab || 'game'}`) ||
             active && this.navVisible(active).find((e) => e.classList.contains('active')) ||
             null;

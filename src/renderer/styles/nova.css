@@ -1598,3 +1598,63 @@ body {
   background: rgba(255, 255, 255, 0.24);
   box-shadow: 0 0 0 calc(2.5 * var(--px)) rgba(255, 255, 255, 0.85) !important;
 }
+
+/* ==========================================================================
+   SETTINGS (NOVA): NOVA's two-level layout mapped onto X-GAME categories
+   ========================================================================== */
+.nv-settings-page { position: absolute; inset: 0; overflow: hidden; }
+.nv-settings-page .nv-set-title {
+  position: absolute;
+  left: calc(95 * var(--px));
+  top: calc(146 * var(--px));
+  z-index: 5;
+}
+.nv-set-layout {
+  position: absolute;
+  left: calc(166 * var(--px));
+  right: calc(94 * var(--px));
+  top: calc(250 * var(--px));
+  bottom: calc(80 * var(--px));
+  z-index: 4;
+  display: grid;
+  grid-template-columns: calc(402 * var(--px)) minmax(0, 1fr);
+  gap: calc(104 * var(--px));
+  align-items: stretch;
+}
+.nv-settings-page .nv-set-subs { position: static; width: auto; align-self: start; }
+.nv-settings-page .nv-set-item { width: 100%; }
+.nv-settings-page .nv-set-item.focused {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.nv-settings-page .nv-set-item.nv-active {
+  box-shadow: 0 calc(14 * var(--px)) calc(34 * var(--px)) rgba(0, 0, 0, 0.22) !important;
+}
+.nv-settings-page .nv-set-item.nv-focus { color: #fff; }
+.nv-settings-page .nv-set-item.nv-active .nv-set-ic { color: #f5f5f7; }
+.nv-settings-page .nv-set-rows {
+  position: static;
+  width: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 calc(20 * var(--px)) calc(30 * var(--px)) 0;
+}
+.nv-set-row-main { flex: 1 1 auto; min-width: 0; }
+.nv-settings-page .nv-set-row { height: auto; min-height: calc(99 * var(--px)); align-items: center; }
+.nv-settings-page .nv-set-row .nv-r-label { white-space: normal; }
+.nv-settings-page .nv-set-row .nv-r-right {
+  max-width: 62%;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--px));
+  justify-content: flex-end;
+}
+.nv-r-desc {
+  margin-top: calc(5 * var(--px));
+  font-size: calc(19 * var(--px));
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.45);
+}
+.nv-set-row:has(.focused) .nv-r-label { color: #fff; }
+.nv-set-row.danger .nv-r-label { color: #ff9aa0; }
+.nv-set-row .nv-r-right .filter-chip { height: calc(48 * var(--px)); }
+.nv-set-rows .set-card { padding-bottom: calc(18 * var(--px)); }

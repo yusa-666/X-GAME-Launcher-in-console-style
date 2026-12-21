@@ -6,7 +6,7 @@
   const A = () => XB.App;
 
   function row(title, desc, control, cls = '') {
-    return `<div class="set-row${cls ? ' ' + cls : ''}"><div class="set-row-text"><div class="set-row-title">${esc(title)}</div>${desc ? `<div class="set-row-desc">${desc}</div>` : ''}</div><div class="set-row-control">${control}</div></div>`;
+    return `<div class="nv-set-row${cls ? ' ' + cls : ''}"><div class="nv-set-row-main"><div class="nv-r-label">${esc(title)}</div>${desc ? `<div class="nv-r-desc">${desc}</div>` : ''}</div><div class="nv-r-right">${control}</div></div>`;
   }
 
   function toggleBtn(key, action, arg, on, label) {
@@ -26,7 +26,7 @@
       const App = A();
       const cat = App.S.settingsTab || 'game';
       const cats = App.SETTINGS_CATS || [];
-      const nav = cats.map((c) => `<button type="button" class="set-cat${cat === c.id ? ' active' : ''}" data-focus="set-cat-${c.id}" data-action="settingsCat" data-arg="${c.id}"><span class="set-cat-icon">${icon(c.icon)}</span><span class="set-cat-text"><span class="set-cat-title">${esc(c.title)}</span><span class="set-cat-sub">${esc(c.sub)}</span></span></button>`).join('');
+      const nav = cats.map((c) => `<button type="button" class="nv-set-item${cat === c.id ? ' nv-active' : ''}" role="tab" aria-selected="${cat === c.id}" data-focus="set-cat-${c.id}" data-action="settingsCat" data-arg="${c.id}"><span class="nv-set-ic">${icon(c.icon)}</span><span class="nv-set-label">${esc(c.title)}</span></button>`).join('');
       const builders = {
         game: () => this.gameSettingsHTML(),
         ds4: () => this.ds4SettingsHTML(),
@@ -35,13 +35,14 @@
         about: () => this.aboutSettingsHTML()
       };
       const panel = (builders[cat] || builders.game)();
-      return T`<div class="page-head">
-          <div><h1 class="page-title">Настройки</h1><div class="page-sub">Игровой режим, геймпад DualShock 4, оформление, система и сведения о программе</div></div>
+      return `<div class="nv-settings nv-settings-page">
+        <div class="nv-set-bg" aria-hidden="true"><i class="nv-set-glow"></i><i class="nv-set-beam"></i><i class="nv-set-glow2"></i><i class="nv-set-noise"></i></div>
+        <h1 class="nv-set-title">${esc(T("Настройки"))}</h1>
+        <div class="nv-set-layout">
+          <div class="nv-set-subs set-nav" role="tablist" aria-label="${esc(T("Настройки"))}">${nav}</div>
+          <div class="nv-set-rows set-panel" id="set-panel">${panel}</div>
         </div>
-        <div class="settings-layout">
-          <div class="set-nav">${nav}</div>
-          <div class="set-panel" id="set-panel">${panel}</div>
-        </div>`;
+      </div>`;
     },
 
     // ---------- Game mode ----------
