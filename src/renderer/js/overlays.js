@@ -148,57 +148,296 @@
       </aside>`;
     },
 
-    ccSpec() {
-      const S = XB.App.S;
+    // ---------- Control Center (NOVA design) ----------
+
+    /** Runtime state of the NOVA Control Center overlay (zone, card, bar index, side panel). */
+    ccState(inst) {
+      if (!inst.cc) inst.cc = { panel: null, panelIndex: 0, card: 0, bar: 0, zone: 'bar' };
+      return inst.cc;
+    },
+
+    /** Applies state to the rendered CC DOM without re-rendering it. */
+    ccSync(root, inst) {
+      const st = this.ccState(inst);
+      const ccEl = root.querySelector('.nv-cc');
+      if (!ccEl) return;
+      ccEl.dataset.zone = st.zone;
+      ccEl.classList.toggle('nv-has-panel', Boolean(st.panel));
+      const cards = Array.from(root.querySelectorAll('.nv-cc-card'));
+      const maxStart = Math.max(0, cards.length - 2);
+      const start = Math.max(0, Math.min(st.card, maxStart));
+      const track = root.querySelector('.nv-cc-track');
+      if (track) track.style.transform = `translateX(calc(${-start * 370} * var(--u)))`;
+      Array.from(root.querySelectorAll('.nv-cc-item')).forEach((el, i) => {
+        el.classList.toggle('nv-panel-host', Boolean(st.panel) && i === st.bar);
+      });
+      this.ccPanelItems(root).forEach((el, i) => {
+        el.classList.toggle('nv-sel', i === st.panelIndex);
+      });
+    },
+
+    ccSpec(_root, _params, inst) {
+      const App0 = XB.App;
+      const S = App0.S;
+      const st = this.ccState(inst);
+      const nv = (name) => (XB.nvIcon ? XB.nvIcon(name) : icon(name));
       const sys = S.system || {};
-      const net = sys.network || { type: 'offline', label: T("Нет сети") };
-      const bt = sys.bluetooth || { available: false, name: '' };
-      const audio = sys.audio || { available: true, name: '' };
+      const net = sys.network || { type: 'offline', connected: false };
       const ds4 = S.ds4 || {};
+      const profile = App0.activeProfile();
+      const cfg = S.config || {};
+      const iface = (cfg.settings && cfg.settings.interface) || {};
+      const soundsOn = iface.sounds !== false;
+      const games = (S.library && S.library.games) || [];
+      const lastGame = App0.lastLaunched ? App0.lastLaunched(games) : null;
       const netIcon = net.type === 'wifi' ? 'wifi' : net.type === 'ethernet' ? 'ethernet' : 'offline';
-      const netNote = net.type === 'wifi' ? `${net.ssid || 'Wi-Fi'}${net.signal ? ` · ${net.signal}%` : ''}` : net.type === 'ethernet' ? T("Кабельное подключение") : T("Проверьте подключение");
-      const padValue = ds4.connected ? 'DualShock 4' : T("Не подключён");
-      let padNote = ds4.connected ? ds4.transport === 'bt' ? 'Bluetooth' : ds4.transport === 'gamepad' ? 'Gamepad API' : 'USB' : T("Подключите контроллер");
-      if (ds4.connected && typeof ds4.battery === 'number' && ds4.battery >= 0) padNote += ` · ${Math.round(ds4.battery / 10) * 10}%${ds4.charging ? ' ⚡' : ''}`;
-      const soundsOn = S.config.settings.interface.sounds;
-      const activeProf = XB.App.activeProfile();
-      const bgName = activeProf.background;
-      const bgCustom = Boolean(activeProf.backgroundDataUrl);
-      const bgOrder = XB.App.BACKGROUNDS.map((b) => b.id);
-      const nextBg = bgOrder[(bgOrder.indexOf(bgName) + 1) % bgOrder.length];
-      const bgLabel = Object.fromEntries(XB.App.BACKGROUNDS.map((b) => [b.id, b.label]));
-      const bgCurrentLabel = bgCustom ? T("Своя обложка") : bgLabel[bgName] || bgName;
-      const shellOn = Boolean(S.shell && S.shell.active);
-      return T`<div class="cc-backdrop"></div>
-      <section class="cc-panel">
-        <div class="cc-head"><h2>Центр управления</h2><span class="cc-sub">Быстрые действия и состояние консоли</span></div>
-        <div class="cc-status-row">
-          <button type="button" class="cc-status" data-focus="cc-net" data-action="ccNet" title="Открыть меню Wi-Fi">
-            <span class="cc-status-icon ${net.connected ? 'live' : ''}">${icon(netIcon)}</span>
-            <span class="cc-status-text"><span class="cc-status-label">Сеть · Wi-Fi</span><span class="cc-status-value">${esc(net.label || T("Сеть"))}</span><span class="cc-status-note">${esc(netNote)}</span></span>
-          </button>
-          <button type="button" class="cc-status" data-focus="cc-bt" data-action="ccBluetooth" title="Открыть меню Bluetooth">
-            <span class="cc-status-icon ${bt.available ? 'live' : ''}">${icon('bluetooth')}</span>
-            <span class="cc-status-text"><span class="cc-status-label">Bluetooth</span><span class="cc-status-value">${bt.available ? T("Включён") : T("Не найден")}</span><span class="cc-status-note">${esc(bt.name || T("Меню устройств"))}</span></span>
-          </button>
-          <button type="button" class="cc-status" data-focus="cc-sound" data-action="ccSound">
-            <span class="cc-status-icon ${audio.available ? 'live' : ''}">${icon('volume')}</span>
-            <span class="cc-status-text"><span class="cc-status-label">Звук</span><span class="cc-status-value">${audio.available ? T("Аудиовыход") : T("Нет устройства")}</span><span class="cc-status-note">${esc((audio.name || T("Настройки звука Windows")).slice(0, 34))}</span></span>
-          </button>
-          <button type="button" class="cc-status" data-focus="cc-pad" data-action="ccDs4">
-            <span class="cc-status-icon ${ds4.connected ? 'live' : ''}">${icon('gamepad')}</span>
-            <span class="cc-status-text"><span class="cc-status-label">Геймпад</span><span class="cc-status-value">${esc(padValue)}</span><span class="cc-status-note">${esc(padNote)}</span></span>
-          </button>
+      const bgArt = App0.backgroundUrl(profile);
+      const artFor = (g) => {
+        if (!g) return '';
+        const hero = App0.heroUrl ? App0.heroUrl(g) : '';
+        return hero || App0.coverUrl(g) || '';
+      };
+      const grad = `background:linear-gradient(145deg, ${esc(profile.accent || '#3572dd')} 0%, #0b0e14 92%)`;
+      const bgStyle = (art, pos = 'center') => art ?
+      `background-image:url('${esc(art)}');background-position:${pos}` : grad;
+      const badge = (ic) => `<span class="nv-cc-badge"><span class="nv-ic-wrap">${nv(ic)}</span></span>`;
+      const copy = (cap, title) => `<span class="nv-cc-card-copy"><span class="nv-cc-cap">${esc(cap)}</span><span class="nv-cc-title">${esc(title)}</span></span>`;
+      const lastArt = artFor(lastGame) || bgArt;
+      const thumbArt = artFor(lastGame) || bgArt;
+      const collage = [0, 1, 2, 3].map((k) => artFor(games[k]) || (k % 2 ? bgArt : ''));
+      const bgTitle = T("Сменить фон");
+      const soundTitle = soundsOn ? T("Включены") : T("Выключены");
+      const contCap = lastGame ? lastGame.title : T("Библиотека игр");
+      const contTitle = lastGame ? T("Продолжить игру") : T("Открыть библиотеку");
+      const padCap = ds4.connected ?
+      `DualShock 4${typeof ds4.battery === 'number' && ds4.battery >= 0 ? ` · ${Math.round(ds4.battery)}%` : ''}` :
+      T("DualShock 4 не подключён");
+      const padTitle = T("Переподключить DS4");
+
+      const cards = [
+      `<button type="button" class="nv-cc-card nv-kind-art" data-focus="cc-bg" data-action="ccBg" data-cc-kind="card" data-i="0" style="${bgStyle(bgArt, '70% 45%')}" aria-label="${esc(bgTitle)}">
+        <span class="nv-cc-card-grad"></span>${badge('news')}${copy(T("Фон главного экрана"), bgTitle)}
+      </button>`,
+      `<button type="button" class="nv-cc-card nv-kind-clip" data-focus="cc-sounds" data-action="ccSounds" data-cc-kind="card" data-i="1" aria-label="${esc(soundTitle)}">
+        ${badge('capture')}
+        <span class="nv-cc-thumb" style="${bgStyle(thumbArt, '70% 50%')}"><span class="nv-cc-time">${soundsOn ? 'ON' : 'OFF'}</span></span>
+        ${copy(T("Звуки интерфейса"), soundTitle)}
+      </button>`,
+      `<button type="button" class="nv-cc-card nv-kind-continue" data-focus="cc-continue" data-action="ccContinue" data-cc-kind="card" data-i="2" style="${bgStyle(lastArt, '70% 50%')}" aria-label="${esc(contTitle)}">
+        <span class="nv-cc-card-grad"></span>${badge('play')}${copy(contCap, contTitle)}
+      </button>`,
+      `<button type="button" class="nv-cc-card nv-kind-captures" data-focus="cc-ds4" data-action="ccDs4Restart" data-cc-kind="card" data-i="3" aria-label="${esc(padTitle)}">
+        ${badge('restart')}
+        <span class="nv-cc-collage">${collage.map((art, k) => `<i style="${art ? `background-image:url('${esc(art)}');background-position:${k % 2 ? '75% 45%' : '70% 50%'}` : grad}"></i>`).join('')}</span>
+        ${copy(padCap, padTitle)}
+      </button>`].join('');
+
+      const barItems = [
+      { id: 'home', key: 'cc-home', icon: 'home', label: T("Главная"), action: 'ccHome' },
+      { id: 'library', key: 'cc-library', icon: 'library', label: T("Библиотека"), action: 'ccLibrary' },
+      { id: 'network', key: 'cc-net', icon: netIcon, label: T("Сеть"), action: 'ccNet' },
+      { id: 'bluetooth', key: 'cc-bt', icon: 'bluetooth', label: 'Bluetooth', action: 'ccBluetooth' },
+      { id: 'sound', key: 'cc-sound', icon: 'sound', label: T("Звук"), action: 'ccSound' },
+      { id: 'gamepad', key: 'cc-pad', icon: 'accessories', label: T("Геймпад"), action: 'ccDs4' },
+      { id: 'cleanup', key: 'cc-cleanup', icon: 'shield', label: T("Очистка"), action: 'openCleanup' },
+      { id: 'profile', key: 'cc-profile', icon: 'profile', label: T("Профиль"), action: 'ccPanel', arg: 'profile' },
+      { id: 'settings', key: 'cc-settings', icon: 'settings', label: T("Настройки"), action: 'ccSettings' },
+      { id: 'power', key: 'cc-power', icon: 'power', label: T("Питание"), action: 'ccPanel', arg: 'power' }];
+      const barHtml = barItems.map((b, i) =>
+      `<button type="button" class="nv-cc-item" data-focus="${b.key}" data-action="${b.action}"${b.arg ? ` data-arg="${b.arg}"` : ''} data-cc-kind="bar" data-i="${i}" data-id="${b.id}" aria-label="${esc(b.label)}">
+        <span class="nv-cc-item-label">${esc(b.label)}</span>
+        <span class="nv-cc-circle"><span class="nv-ic-wrap">${nv(b.icon)}</span></span>
+      </button>`).join('');
+
+      let panelHtml = '';
+      if (st.panel === 'power') {
+        const powerItems = [
+        { id: 'sleep', icon: 'moon', title: T("Спящий режим"), desc: T("Перевести компьютер в спящий режим. Запущенные игра и лаунчер останутся в памяти.") },
+        { id: 'shutdown', icon: 'power', title: T("Выключить компьютер"), desc: T("Закрыть все игры и приложения и выключить компьютер.") },
+        { id: 'restart', icon: 'restart', title: T("Перезагрузить компьютер"), desc: T("Закрыть все игры и приложения и перезагрузить компьютер.") },
+        { id: 'desktop', icon: 'display', title: T("Рабочий стол"), desc: T("Свернуть лаунчер и вернуться в проводник Windows.") },
+        { id: 'quit', icon: 'logOut', title: T("Выйти из X-GAME"), desc: T("Закрыть лаунчер. Запущенные игры продолжат работать.") }];
+        panelHtml = `<div class="nv-panel-head">${esc(T("Питание"))}</div><div class="nv-panel-list">` +
+        powerItems.map((p, i) => `<button type="button" class="nv-panel-item nv-power-item${i === st.panelIndex ? ' nv-sel' : ''}" data-focus="cc-panel-${i}" data-cc-kind="panel" data-i="${i}" data-action="ccPower" data-arg="${p.id}">
+          <span class="nv-panel-ic">${nv(p.icon)}</span>
+          <span class="nv-panel-main"><span class="nv-panel-row"><span class="nv-panel-name">${esc(p.title)}</span></span><span class="nv-panel-desc">${esc(p.desc)}</span></span>
+        </button>`).join('') +
+        `</div>`;
+      } else if (st.panel === 'profile') {
+        const pinned = (profile.pinned || []).length;
+        const favs = (profile.favorites || []).length;
+        panelHtml = `<div class="nv-panel-head">${esc(T("Профиль"))}</div>
+        <button type="button" class="nv-cc-profile" data-focus="cc-panel-0" data-cc-kind="panel" data-i="0" data-action="ccProfileOpen">
+          <span class="nv-ccp-avatar">${XB.avatars ? XB.avatars.render(profile.avatar, profile.accent) : nv('face')}</span>
+          <div><div class="nv-ccp-name">${esc(profile.name)}</div><div class="nv-ccp-id">@${esc(profile.tag || profile.id)} · X-GAME</div></div>
+        </button>
+        <div class="nv-ccp-stats">
+          <div><b>${games.length}</b><span>${esc(T("Игры"))}</span></div>
+          <div><b>${pinned}</b><span>${esc(T("Закреплено"))}</span></div>
+          <div><b>${favs}</b><span>${esc(T("Избранное"))}</span></div>
         </div>
-        <div class="cc-actions-row${shellOn ? ' cc-actions-five' : ''}">
-          <button type="button" class="cc-action" data-focus="cc-cleanup" data-action="openCleanup" data-autofocus>${icon('shield')}<b>Очистить фоновые процессы</b><small>Закрыть лишние приложения</small></button>
-          <button type="button" class="cc-action" data-focus="cc-bg" data-action="ccBg">${icon('image')}<b>Сменить фон</b><small>${esc(bgCurrentLabel)} → ${esc(bgLabel[nextBg])}</small></button>
-          <button type="button" class="cc-action" data-focus="cc-sounds" data-action="ccSounds">${icon('volume')}<b>Звуки интерфейса</b><small>${soundsOn ? T("Включены") : T("Выключены")}</small></button>
-          <button type="button" class="cc-action" data-focus="cc-ds4" data-action="ccDs4Restart">${icon('refresh')}<b>Переподключить DS4</b><small>Перезапуск HID-моста</small></button>
-          <button type="button" class="cc-action" data-focus="cc-settings" data-action="ccSettings">${icon('settings')}<b>Настройки</b><small>Игра, геймпад, система</small></button>
-          ${shellOn ? '' : T`<button type="button" class="cc-action" data-focus="cc-minimize" data-action="ccMinimize">${icon('minimize')}<b>Свернуть лаунчер</b><small>Вернуться: PS или Ctrl+Alt+X</small></button>`}
+        <div class="nv-ccp-hint">${esc(T("Enter / ✕ — Открыть профили"))}</div>`;
+      }
+
+      const clockEl = document.getElementById('clock');
+      const now = new Date();
+      const timeText = clockEl && clockEl.textContent ? clockEl.textContent :
+      now.toLocaleTimeString(XB.I18n && XB.I18n.lang === 'en' ? 'en-US' : 'ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const maxStart = Math.max(0, cards.length - 2);
+      const start = Math.max(0, Math.min(st.card, maxStart));
+      return `<div class="nv-cc nv-on" data-zone="${st.zone}">
+        <div class="nv-cc-dim"></div>
+        <div class="nv-cc-clock">${esc(timeText)}</div>
+        <div class="nv-cc-cards"><div class="nv-cc-track" style="transform:translateX(calc(${-start * 370} * var(--u)))">${cards}</div></div>
+        <div class="nv-cc-bar">${barHtml}</div>
+        <div class="nv-cc-tools">
+          <button type="button" class="nv-cc-customise nv-cc-minimize" data-focus="cc-minimize" data-action="ccMinimize" data-cc-kind="tool" aria-label="${esc(T("Свернуть лаунчер"))}"><span class="nv-ic-wrap">${nv('minimize')}</span></button>
+          <button type="button" class="nv-cc-customise" data-focus="cc-customise" data-action="ccCustomise" data-cc-kind="tool"><span class="nv-ic-wrap">${nv('customise')}</span><span>${esc(T("Настроить"))}</span></button>
         </div>
-      </section>`;
+        <aside class="nv-cc-panel${st.panel ? ' nv-on' : ''}" aria-live="polite">${panelHtml}</aside>
+      </div>`;
+    },
+
+    ccAfterRender(root, inst) {
+      const focusable = root.querySelectorAll('[data-cc-kind="card"], [data-cc-kind="bar"], [data-cc-kind="panel"], [data-cc-kind="tool"]');
+      focusable.forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          const F = XB.Focus;
+          if (!F || F.top() !== F.layer('cc') || !F.isVisible(el) || F.currentEl === el) return;
+          F.focusEl(el, { sound: false, scroll: false });
+        });
+      });
+      this.ccSync(root, inst);
+    },
+
+    ccOnFocus(el) {
+      const inst = this.instances.cc;
+      if (!inst || !el) return;
+      const st = this.ccState(inst);
+      const root = inst.root;
+      const card = el.closest ? el.closest('.nv-cc-card') : null;
+      const bar = el.closest ? el.closest('.nv-cc-item') : null;
+      const panelItem = el.closest ? el.closest('.nv-cc-panel [data-cc-kind="panel"]') : null;
+      if (card) {
+        const i = parseInt(card.dataset.i, 10);
+        if (!Number.isNaN(i)) st.card = i;
+        st.zone = 'cards';
+      } else if (bar) {
+        const i = parseInt(bar.dataset.i, 10);
+        if (!Number.isNaN(i)) st.bar = i;
+        st.zone = 'bar';
+      } else if (panelItem) {
+        const i = parseInt(panelItem.dataset.i, 10);
+        if (!Number.isNaN(i)) st.panelIndex = i;
+        st.zone = 'bar';
+      }
+      if (st.panel && !panelItem) this.ccClosePanelDom(inst, true);
+      this.ccSync(root, inst);
+    },
+
+    ccPanelItems(root) {
+      return Array.from(root.querySelectorAll('.nv-cc-panel [data-cc-kind="panel"]'));
+    },
+
+    ccOpenPanel(id) {
+      const inst = this.instances.cc;
+      if (!inst) return;
+      const key = String(id || '');
+      if (key !== 'power' && key !== 'profile') return;
+      const st = this.ccState(inst);
+      st.panel = key;
+      st.panelIndex = 0;
+      st.zone = 'bar';
+      this.rerender('cc', 'cc-panel-0');
+    },
+
+    ccClosePanelDom(inst, clear = true) {
+      if (!inst) return;
+      const st = this.ccState(inst);
+      st.panel = null;
+      st.panelIndex = 0;
+      const panel = inst.root.querySelector('.nv-cc-panel');
+      if (panel) {
+        panel.classList.remove('nv-on');
+        if (clear) panel.innerHTML = '';
+      }
+      this.ccSync(inst.root, inst);
+    },
+
+    ccClosePanel(inst) {
+      inst = inst || this.instances.cc;
+      if (!inst) return false;
+      const st = this.ccState(inst);
+      if (!st.panel) return false;
+      this.ccClosePanelDom(inst, true);
+      const bar = inst.root.querySelector(`.nv-cc-item[data-i="${st.bar}"]`) || inst.root.querySelector('.nv-cc-item');
+      if (bar && XB.Focus && XB.Focus.top() === XB.Focus.layer('cc')) {
+        XB.Focus.focusEl(bar, { sound: false, scroll: false });
+      }
+      return true;
+    },
+
+    ccResolve(cur, dir) {
+      const inst = this.instances.cc;
+      if (!inst || !cur) return false;
+      const st = this.ccState(inst);
+      const root = inst.root;
+      const item = cur.closest ? cur.closest('[data-cc-kind]') : null;
+      const kind = item ? item.dataset.ccKind : null;
+      const horizontal = dir === 'left' || dir === 'right';
+      const bars = Array.from(root.querySelectorAll('.nv-cc-item'));
+      const cards = Array.from(root.querySelectorAll('.nv-cc-card'));
+      if (kind === 'card') {
+        if (horizontal) {
+          const idx = cards.indexOf(item);
+          const ni = idx + (dir === 'left' ? -1 : 1);
+          return ni >= 0 && ni < cards.length ? cards[ni] : false;
+        }
+        if (dir === 'down') return bars[Math.max(0, Math.min(st.bar, bars.length - 1))] || false;
+        return false;
+      }
+      if (kind === 'bar') {
+        if (horizontal) {
+          const idx = bars.indexOf(item);
+          const ni = idx + (dir === 'left' ? -1 : 1);
+          return ni >= 0 && ni < bars.length ? bars[ni] : false;
+        }
+        if (dir === 'up') {
+          if (!cards.length) return false;
+          return cards[Math.max(0, Math.min(st.card, cards.length - 1))] || false;
+        }
+        if (dir === 'down') {
+          const tools = Array.from(root.querySelectorAll('[data-cc-kind="tool"]'));
+          return tools[0] || false;
+        }
+        return false;
+      }
+      if (kind === 'panel') {
+        if (dir === 'up' || dir === 'down') {
+          const items = this.ccPanelItems(root);
+          const idx = items.indexOf(item);
+          const ni = idx + (dir === 'up' ? -1 : 1);
+          return ni >= 0 && ni < items.length ? items[ni] : false;
+        }
+        if (horizontal) {
+          const ni = st.bar + (dir === 'left' ? -1 : 1);
+          if (ni < 0 || ni >= bars.length) return false;
+          this.ccClosePanelDom(inst, true);
+          return bars[ni];
+        }
+        return false;
+      }
+      if (kind === 'tool') {
+        if (horizontal) {
+          const tools = Array.from(root.querySelectorAll('[data-cc-kind="tool"]'));
+          const idx = tools.indexOf(item);
+          const ni = idx + (dir === 'left' ? -1 : 1);
+          return ni >= 0 && ni < tools.length ? tools[ni] : false;
+        }
+        if (dir === 'up') return bars[Math.max(0, Math.min(st.bar, bars.length - 1))] || false;
+        return false;
+      }
+      return false;
     },
 
     profilesSpec() {
@@ -1376,7 +1615,11 @@
 
   Overlays.specs = {
     guide: { render: Overlays.guideSpec, className: 'guide-layer' },
-    cc: { render: Overlays.ccSpec, className: 'cc-layer' },
+    cc: {
+      render: Overlays.ccSpec,
+      className: 'cc-layer',
+      onBack() {return Overlays.ccClosePanel();}
+    },
     profiles: { render: Overlays.profilesSpec, className: 'modal-layer' },
     'profile-edit': { render: Overlays.profileEditSpec, className: 'modal-layer' },
     details: { render: Overlays.detailsSpec, className: 'modal-layer' },

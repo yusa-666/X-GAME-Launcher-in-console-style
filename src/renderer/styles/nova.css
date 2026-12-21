@@ -929,64 +929,6 @@ body {
 .layer-guide .guide-live-badge i { background: #40d17a; box-shadow: 0 0 calc(10 * var(--px)) #40d17a; }
 
 /* ==========================================================================
-   CONTROL CENTER: NOVA dim, dark panel, card tiles, white focus
-   ========================================================================== */
-.cc-backdrop { background: rgba(3, 4, 7, 0.78) !important; }
-.cc-panel {
-  border-radius: calc(12 * var(--px)) !important;
-  background: rgba(28, 29, 33, 0.94) !important;
-  -webkit-backdrop-filter: blur(calc(24 * var(--px)));
-  backdrop-filter: blur(calc(24 * var(--px)));
-  box-shadow: 0 calc(28 * var(--px)) calc(64 * var(--px)) rgba(0, 0, 0, 0.5), inset 0 0 0 calc(1 * var(--px)) rgba(255, 255, 255, 0.065) !important;
-  border: none !important;
-}
-.cc-head h2 { font-size: calc(27 * var(--px)); font-weight: 400; color: rgba(255, 255, 255, 0.88); }
-.cc-sub { font-size: calc(20 * var(--px)); color: rgba(255, 255, 255, 0.5); }
-.cc-status {
-  border-radius: calc(8 * var(--px));
-  border: calc(2.5 * var(--px)) solid transparent;
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: none;
-  padding: calc(18 * var(--px)) calc(20 * var(--px));
-  gap: calc(16 * var(--px));
-}
-.cc-status:hover { background: rgba(255, 255, 255, 0.08); }
-.cc-status.focused {
-  background: rgba(255, 255, 255, 0.11) !important;
-  border-color: #fff !important;
-  outline: none !important;
-  box-shadow: 0 calc(14 * var(--px)) calc(34 * var(--px)) rgba(0, 0, 0, 0.28) !important;
-}
-.cc-status-icon {
-  width: calc(44 * var(--px)); height: calc(44 * var(--px));
-  border-radius: calc(10 * var(--px));
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
-}
-.cc-status-icon .ic { width: calc(26 * var(--px)); height: calc(26 * var(--px)); }
-.cc-status-icon.live { color: #fff; }
-.cc-status-label { font-size: calc(18 * var(--px)); font-weight: 700; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.45); }
-.cc-status-value { font-size: calc(24 * var(--px)); font-weight: 600; color: #fff; }
-.cc-status-note { font-size: calc(19 * var(--px)); color: rgba(255, 255, 255, 0.5); }
-.cc-action {
-  border-radius: calc(8 * var(--px));
-  border: calc(2.5 * var(--px)) solid transparent;
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: none;
-  font-size: calc(21 * var(--px));
-}
-.cc-action:hover { background: rgba(255, 255, 255, 0.08); }
-.cc-action.focused {
-  background: rgba(255, 255, 255, 0.11) !important;
-  border-color: #fff !important;
-  outline: none !important;
-  box-shadow: 0 calc(14 * var(--px)) calc(34 * var(--px)) rgba(0, 0, 0, 0.28) !important;
-}
-.cc-action .ic { width: calc(30 * var(--px)); height: calc(30 * var(--px)); }
-.cc-action b { font-size: calc(22 * var(--px)); font-weight: 600; }
-.cc-action small { font-size: calc(18 * var(--px)); color: rgba(255, 255, 255, 0.5); }
-
-/* ==========================================================================
    WHO IS PLAYING: NOVA dark stage, square avatars, white ring
    ========================================================================== */
 .who-screen { background: #04050a; }
@@ -1560,3 +1502,69 @@ body {
 
 /* Keep Settings content below the always-visible top bar. */
 .app.tab-settings .view { padding-top: calc(146 * var(--px)); }
+
+/* ==========================================================================
+   CONTROL CENTER (NOVA): the overlay fills the stage and the verbatim NOVA
+   Control Center markup (nv-cc*) is the only thing drawn on top of it.
+   ========================================================================== */
+.layer-cc { padding: 0; }
+/* Keep the CC's internal stacking (z-index 80) inside its own layer so a
+   confirm dialog opened from the CC still paints above it. */
+.layer-cc .nv-cc { z-index: 0; }
+/* NOVA draws its own focus ring on every Control Center element; drop the
+   generic X-GAME outline/glow that would otherwise double it. */
+.nv-cc .focused { outline: none !important; }
+.nv-cc .focused:not(.nv-cc-card) { box-shadow: none !important; }
+
+/* X-GAME launcher tools sit next to NOVA's Customise pill. */
+.nv-cc-tools {
+  position: absolute;
+  right: calc(26 * var(--px));
+  bottom: calc(42 * var(--px));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--px));
+}
+.nv-cc-tools .nv-cc-customise { position: static; right: auto; bottom: auto; }
+.nv-cc-customise.nv-cc-minimize {
+  width: calc(56 * var(--px));
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.nv-cc-customise.nv-cc-minimize .nv-ic-wrap {
+  width: calc(28 * var(--px));
+  height: calc(28 * var(--px));
+}
+.nv-cc .nv-cc-customise.nv-focus {
+  background: #fff;
+  color: #0b0e14;
+  box-shadow: 0 0 0 calc(2.5 * var(--px)) #fff !important;
+}
+
+/* NOVA shows the description of the selected power entry only. */
+.nv-power-item .nv-panel-desc { display: none; }
+.nv-power-item.nv-sel .nv-panel-desc { display: block; }
+
+/* While a side panel is open, its bar button keeps the focused look (NOVA power.jpg). */
+.nv-cc-item.nv-panel-host .nv-cc-item-label { opacity: 1; }
+.nv-cc-item.nv-panel-host .nv-cc-circle {
+  background: #fff;
+  color: #0b0e14;
+  box-shadow: 0 calc(12 * var(--px)) calc(28 * var(--px)) rgba(0, 0, 0, 0.5);
+}
+.nv-cc-item.nv-panel-host .nv-cc-circle .nv-ic-wrap {
+  width: calc(40 * var(--px));
+  height: calc(40 * var(--px));
+}
+.nv-cc-item.nv-panel-host .nv-cc-circle .nv-ic-wrap .nv-ic { filter: none; }
+
+/* Profile panel: X-GAME gamerpic instead of NOVA's generic face. */
+.nv-cc-profile { width: 100%; text-align: left; }
+.nv-ccp-avatar .avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(12 * var(--px));
+}
+.nv-ccp-avatar .avatar svg { width: 100%; height: 100%; display: block; }

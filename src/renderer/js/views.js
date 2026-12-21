@@ -110,7 +110,8 @@
         return H(G('cross'), T("Символ")) + H(G('circle'), T("Отмена")) + H('<span class="pill-glyph">Tab</span>', T("Язык")) + H('<span class="pill-glyph">Enter</span>', T("Готово"));
       }
       if (id === 'guide') return H(G('cross'), T("Выбрать")) + H(G('circle'), T("Закрыть"));
-      if (id === 'cc') return H(G('cross'), T("Выбрать")) + H(G('circle'), T("Закрыть"));
+      // The NOVA Control Center carries its own bar and labels: no hint strip on top of it.
+      if (id === 'cc') return '';
       if (id === 'wifi') return H(G('cross'), T("Выбрать")) + H(G('circle'), T("Закрыть"));
       if (id === 'bluetooth') return H(G('cross'), T("Подключить")) + H(G('circle'), T("Закрыть"));
       if (id === 'launch') {

@@ -569,6 +569,10 @@
 
     afterLayerChange(action, id) {
       this.renderHints();
+      if (id === 'cc') {
+        const appEl = document.getElementById('app');
+        if (appEl) appEl.classList.toggle('nv-cc-open', action === 'open');
+      }
       if (action === 'open' && (id === 'cc' || id === 'guide')) this.refreshSystem();
     },
 
@@ -585,6 +589,10 @@
     },
 
     onFocus(el, layerId) {
+      if (layerId === 'cc') {
+        if (XB.Overlays && XB.Overlays.ccOnFocus) XB.Overlays.ccOnFocus(el);
+        return;
+      }
       if (layerId === 'base' && el) {
         const f = el.dataset.focus || '';
         if (Focus.scopeOf(el) === 'content' && f) this._lastContentKey = f;
@@ -599,7 +607,9 @@
     },
 
     resolver(cur, dir, els, layer) {
-      if (!layer || layer.id !== 'base' || !cur) return null;
+      if (!layer || !cur) return null;
+      if (layer.id === 'cc') return Overlays.ccResolve(cur, dir);
+      if (layer.id !== 'base') return null;
       const f = cur.dataset.focus || '';
       const tab = this.S.tab;
       const scope = Focus.scopeOf(cur);
@@ -944,7 +954,7 @@
       const t = e.target;
       if (!t || !t.closest) return;
       const top0 = Focus.top();
-      if (t.classList && (t.classList.contains('guide-backdrop') || t.classList.contains('cc-backdrop'))) {
+      if (t.classList && (t.classList.contains('guide-backdrop') || t.classList.contains('cc-backdrop') || t.classList.contains('nv-cc-dim'))) {
         const id = t.classList.contains('guide-backdrop') ? 'guide' : 'cc';
         if (top0 && top0.id === id) {Sound.play('back');Overlays.close(id);}
         return;

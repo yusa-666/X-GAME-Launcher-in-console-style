@@ -82,7 +82,7 @@
 
     ccNet() {closeIf('cc');Sound().play('open');O().openWifi();},
     ccBluetooth() {closeIf('cc');Sound().play('open');O().openBluetooth();},
-    ccSound() {this.openWinSettings('sound');},
+    ccSound() {closeIf('cc');this.openWinSettings('sound');},
 
     async ccDs4() {
       const d = App().S.ds4 || {};
@@ -111,6 +111,41 @@
     },
 
     ccDs4Restart() {return this.ds4Restart();},
+
+    ccHome() {this.goTab('home');},
+
+    ccLibrary() {this.goTab('library');},
+
+    ccContinue() {
+      const App0 = App();
+      const games = App0.S.library && App0.S.library.games || [];
+      const last = App0.lastLaunched(games);
+      closeIf('cc');
+      if (last) return this.heroPrimary(last.id);
+      this.goTab('library');
+    },
+
+    ccPanel(id) {
+      const key = String(id || '');
+      Sound().play('select');
+      O().ccOpenPanel(key);
+    },
+
+    ccProfileOpen() {
+      closeIf('cc');
+      this.openProfiles();
+    },
+
+    ccCustomise() {
+      Sound().play('open');
+      this.profileEdit();
+    },
+
+    ccPower(id) {
+      const act = String(id || '');
+      if (act === 'quit') return this.quitLauncher();
+      return this.power(act);
+    },
 
     ccSettings() {
       closeIf('cc');
