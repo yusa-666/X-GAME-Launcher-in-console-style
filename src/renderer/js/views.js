@@ -45,32 +45,37 @@
       const ds4 = S.ds4 || {};
       const netIcon = net.type === 'wifi' ? 'wifi' : net.type === 'ethernet' ? 'ethernet' : 'offline';
       const netLabel = net.type === 'wifi' ? net.ssid || 'Wi-Fi' : net.type === 'ethernet' ? 'Ethernet' : T("Нет сети");
-      let pad;
+      const topBtn = (key, action, iconName, label, extra = '') => T`<button type="button" class="nv-top-ic${extra}" data-focus="${key}" data-action="${action}">
+          <span class="nv-top-ring"></span>
+          <span class="nv-ic-wrap">${icon(iconName)}</span>
+          <span class="nv-top-label">${esc(label)}</span>
+        </button>`;
+      let padBtn;
       if (ds4.connected) {
         const b = typeof ds4.battery === 'number' && ds4.battery >= 0 ? Math.max(0, Math.min(100, Math.round(ds4.battery))) : null;
-        const cls = b == null ? '' : b <= 15 ? 'low' : b <= 35 ? 'mid' : '';
         const tr = ds4.transport === 'bt' ? ' BT' : ds4.transport === 'usb' ? ' USB' : '';
-        pad = T`<button type="button" class="status-pill focusable-pill" data-focus="top-pad" data-action="topPad" title="Геймпад DualShock 4 — открыть центр управления">${icon('gamepad')}<span>DS4${tr}</span>${b == null ? '' : `<span class="pad-batt ${cls}"><i><b style="width:${b}%"></b></i>${b}%</span>`}</button>`;
+        padBtn = topBtn('top-pad', 'topPad', 'gamepad', `DualShock 4${tr}` + (b == null ? '' : ` · ${b}%`));
       } else {
-        pad = T`<button type="button" class="status-pill focusable-pill" data-focus="top-pad" data-action="topPad" title="DualShock 4 не подключён — открыть центр управления">${icon('gamepad')}<span class="off">Нет DS4</span></button>`;
+        padBtn = topBtn('top-pad', 'topPad', 'gamepad', T("Нет DS4"));
       }
-      return T`<button type="button" class="status-pill focusable-pill" data-focus="top-net" data-action="topNet" title="Wi-Fi — открыть собственное меню сетей лаунчера">${icon(netIcon)}<span class="${net.connected ? 'live' : 'off'}">${esc(netLabel)}</span></button>
-        <button type="button" class="status-pill focusable-pill" data-focus="top-bt" data-action="topBt" title="Bluetooth — открыть собственное меню устройств лаунчера">${icon('bluetooth')}<span class="${bt.available ? 'live' : 'off'}">${bt.available ? 'Bluetooth' : T("BT выкл")}</span></button>
-        ${pad}
-        <div class="clock"><div id="clock"></div><div id="date"></div></div>`;
+      return topBtn('top-net', 'topNet', netIcon, netLabel) + topBtn('top-bt', 'topBt', 'bluetooth', bt.available ? 'Bluetooth' : T("BT выкл")) + padBtn;
     },
 
     topbarHTML() {
       const App = A();
       const S = App.S;
       const p = App.activeProfile();
-      const tabs = App.TABS.map((t) => `<button type="button" class="tab-btn${S.tab === t.id ? ' active' : ''}" data-focus="tab-${t.id}" data-action="goTab" data-arg="${t.id}">${icon(t.icon)}<span>${esc(t.label)}</span></button>`).join('');
-      return T`<button type="button" class="profile-chip" data-focus="top-profile" data-action="openProfiles" title="Профили игроков">
-          ${avatars.render(p.avatar, p.accent)}
-          <span class="profile-meta"><span class="profile-name">${esc(p.name)}</span></span>
-        </button>
-        <nav class="tabs" aria-label="Разделы">${tabs}</nav>
-        <div class="status-cluster" id="topbar-status">${this.statusClusterHTML()}</div>`;
+      const tabs = App.TABS.map((t) => `<button type="button" class="nv-tab${S.tab === t.id ? ' nv-active' : ''}" data-focus="tab-${t.id}" data-action="goTab" data-arg="${t.id}">${esc(t.label)}</button>`).join('');
+      return T`<nav class="nv-tabs" aria-label="Разделы">${tabs}</nav>
+        <div class="nv-top-right">
+          <div class="nv-status-pills" id="topbar-status">${this.statusClusterHTML()}</div>
+          <button type="button" class="nv-top-ic nv-top-avatar" data-focus="top-profile" data-action="openProfiles" title="Профили игроков">
+            <span class="nv-top-ring"></span>
+            <span class="nv-avatar-box">${avatars.render(p.avatar, p.accent)}<span class="nv-avatar-badge"></span></span>
+            <span class="nv-top-label">${esc(p.name)}</span>
+          </button>
+        </div>
+        <div class="nv-clock"><div id="clock"></div><div id="date"></div></div>`;
     },
 
     // ---------- Hints ----------
@@ -162,64 +167,74 @@
       return pins;
     },
 
+    /** NOVA tile geometry: the selected tile sits at 55u (168u when another tile precedes it). */
+    tileLeft(j, sel) {
+      const base = sel === 0 ? 55 : 168;
+      if (j === sel) return base;
+      if (j < sel) return base - (sel - j) * 122;
+      return base + 190 + (j - sel - 1) * 122;
+    },
+
     heroHTML(g) {
       const App = A();
       const p = App.activeProfile();
       if (!g) {
-        return T`<div class="hero-kicker"><span class="brand-word">X-GAME</span></div>
-          <div class="hero-brand fallback"><span class="hero-title logo-fallback">Библиотека пуста</span></div>
-          <div class="hero-tagline">Добавьте игру вручную или обновите библиотеку</div>
-          <div class="hero-desc">Лаунчер автоматически находит установленные игры Epic Games и Steam, а локальные игры можно добавить вручную — достаточно указать .exe, .bat или .lnk.</div>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary btn-lg" data-focus="hero-primary" data-action="addLocal">${icon('plus')}<span>Добавить игру</span></button>
-            <button type="button" class="btn btn-ghost" data-focus="hero-details" data-action="refreshLibrary">${icon('refresh')}<span>Обновить библиотеку</span></button>
-          </div>`;
+        return T`<div class="nv-hero"><div class="nv-hero-layer"></div></div>
+          <div class="nv-hero-shade"></div>
+          <section class="nv-hero-info" id="hero">
+            <div class="nv-hero-logo"><span class="nv-game-logo nv-glogo-sys"><span class="nv-l-eyebrow">X-GAME</span><span class="nv-l-main hero-title">${esc(T("Библиотека пуста"))}</span></span></div>
+            <p class="nv-hero-tagline nv-tagline">${esc(T("Добавьте игру вручную или обновите библиотеку"))}</p>
+            <div class="nv-hero-actions">
+              <button type="button" class="nv-pill nv-play" data-focus="hero-primary" data-action="addLocal"><span>${esc(T("Добавить игру"))}</span></button>
+              <button type="button" class="nv-pill nv-more" data-focus="hero-details" data-action="refreshLibrary" aria-label="${esc(T("Обновить библиотеку"))}"><span class="nv-ic-wrap">${icon('refresh')}</span></button>
+            </div>
+          </section>`;
       }
       const session = App.S.session || {};
       const running = session.phase === 'running' && session.gameId === g.id;
       const launching = (session.phase === 'preparing' || session.phase === 'launching') && session.gameId === g.id;
-      const kickerBits = [];
-      if (running) kickerBits.push(T("Сейчас запущена"));else
-      if (launching) kickerBits.push(T("Запускается…"));else
-      kickerBits.push(T("Установлена"));
-      kickerBits.push(App.sourceLabel(g));
-      const genres = Array.isArray(g.genres) ? g.genres : [];
-      const chips = [];
-      if (running) chips.push(Helpers.chip(T("Запущена"), 'accent', 'play'));
-      if (g.rating) chips.push(Helpers.chip(g.rating));
-      if (g.year) chips.push(Helpers.chip(String(g.year)));
-      for (const gr of genres.slice(0, 2)) chips.push(Helpers.chip(gr));
-      if ((g.players || '').trim()) chips.push(Helpers.chip(T`Игроки: ${g.players}`));
-      if (Array.isArray(p.favorites) && p.favorites.includes(g.id)) chips.push(Helpers.chip(T("В избранном"), '', 'heartFill'));
-      const badge = `<div class="hero-brand fallback"><span class="hero-title logo-fallback">${esc(g.title)}</span></div>`;
+      const cover = App.coverUrl(g);
       const primaryLabel = running || launching ? T("Вернуться в игру") : T("Играть");
-      return T`<div class="hero-kicker">${kickerBits.map((b, i) => i ? `<span class="sep">•</span><span>${esc(b)}</span>` : `<span>${esc(b)}</span>`).join('')}</div>
-        ${badge}
-        ${g.tagline ? `<div class="hero-tagline">${esc(g.tagline)}</div>` : ''}
-        <div class="hero-meta">${chips.join('')}</div>
-        <div class="hero-desc">${esc(g.description || '')}</div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary btn-lg" data-focus="hero-primary" data-action="heroPrimary" data-arg="${esc(g.id)}">${icon('play')}<span>${esc(primaryLabel)}</span></button>
-          <button type="button" class="btn btn-ghost" data-focus="hero-details" data-action="heroDetails" data-arg="${esc(g.id)}">${icon('info')}<span>Подробнее</span></button>
-          <button type="button" class="btn btn-ghost" data-focus="hero-appearance" data-action="heroAppearance" data-arg="${esc(g.id)}" title="Обложка плитки и обложка главного экрана">${icon('image')}<span>Обложка</span></button>
-        </div>`;
+      const genre = (Array.isArray(g.genres) && g.genres[0]) || '';
+      const priceText = g.rating ? `★ ${g.rating}` : genre || T("Установлена");
+      const games = (App.S.library && App.S.library.games) || [];
+      return T`<div class="nv-hero"><div class="nv-hero-layer nv-on"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}></div></div>
+        <div class="nv-hero-shade"></div>
+        <section class="nv-hero-info" id="hero">
+          <div class="nv-hero-logo"><span class="nv-game-logo"><span class="nv-l-eyebrow">${esc(App.sourceLabel(g))}</span><span class="nv-l-main">${esc(g.title)}</span></span></div>
+          <p class="nv-hero-tagline nv-tagline">${esc(g.tagline || g.description || '')}</p>
+          <div class="nv-hero-actions">
+            <button type="button" class="nv-pill nv-play" data-focus="hero-primary" data-action="heroPrimary" data-arg="${esc(g.id)}"><span>${esc(primaryLabel)}</span></button>
+            <button type="button" class="nv-pill nv-more" data-focus="hero-details" data-action="heroDetails" data-arg="${esc(g.id)}" aria-label="${esc(T("Подробнее"))}"><span class="nv-ic-wrap">${icon('info')}</span></button>
+            <button type="button" class="nv-pill nv-more" data-focus="hero-appearance" data-action="heroAppearance" data-arg="${esc(g.id)}" aria-label="${esc(T("Обложка"))}"><span class="nv-ic-wrap">${icon('image')}</span></button>
+          </div>
+        </section>
+        <aside class="nv-info-card" aria-hidden="true">
+          <div class="nv-info-art"${cover ? ` style="background-image:url('${esc(cover)}')"` : ` style="background:linear-gradient(160deg, ${esc(g.accent || '#3a7d2c')} 0%, #0b0e14 88%)"`}></div>
+          <div class="nv-info-foot">
+            <span class="nv-info-tag">${esc(App.sourceLabel(g))}</span>
+            <span class="nv-info-price">${esc(priceText)}</span>
+          </div>
+        </aside>
+        <aside class="nv-trophies" aria-label="Статистика">
+          <span class="nv-tro-ic">${icon('gamepad')}</span>
+          <span class="nv-tro-cell"><span class="nv-t-cap">${esc(T("Геймерскор"))}</span><span class="nv-t-val">${esc(String(p.gamerscore || 0))}</span></span>
+          <span class="nv-tro-cell"><span class="nv-t-cap">${esc(T("Игр в библиотеке"))}</span><span class="nv-t-val">${games.length}</span></span>
+        </aside>`;
     },
 
-    tileHTML(g, profile) {
+    tileHTML(g, profile, j, sel) {
       const App = A();
       const cover = App.coverUrl(g);
       const ini = App.initials(g.title);
       const fav = (profile.favorites || []).includes(g.id);
-      const badge = `<span class="tile-badge installed"><i class="dot-live"></i>${esc(App.sourceLabel(g))}</span>`;
-      const art = cover ?
-      `<img class="tile-cover" src="${esc(cover)}" alt="" loading="lazy" data-fallback="art" data-initials="${esc(ini)}">` :
-      `<span class="tile-noart" style="--tc:${esc(g.accent || '#3a7d2c')}">${esc(ini)}</span>`;
-      return `<button type="button" class="tile" data-focus="tile-${esc(g.id)}" data-action="tilePrimary" data-arg="${esc(g.id)}" data-game-id="${esc(g.id)}" title="${esc(g.title)}">
-        ${art}
-        <span class="tile-shade"></span>
-        ${badge}
+      const left = this.tileLeft(j, sel);
+      const z = j === sel ? 3 : j < sel ? 2 : 1;
+      const artInner = cover ? `<img class="tile-cover" src="${esc(cover)}" alt="">` : `<span class="nv-tile-sys-icon">${esc(ini)}</span>`;
+      return `<button type="button" class="nv-tile nv-tile-game tile${cover ? '' : ' nv-tile-sys nv-sys-dark'}${j === sel ? ' nv-selected' : ''}" data-focus="tile-${esc(g.id)}" data-action="tilePrimary" data-arg="${esc(g.id)}" data-game-id="${esc(g.id)}" aria-label="${esc(g.title)}" aria-current="${j === sel}" style="left:calc(${left} * var(--u)); z-index:${z}${cover ? '' : `; background:linear-gradient(145deg, ${esc(g.accent || '#3a7d2c')} 0%, #0b0e14 92%)`}">
+        <span class="nv-tile-frame"></span>
+        ${artInner}
         ${fav ? `<span class="tile-fav">${icon('heartFill')}</span>` : ''}
-        <span class="tile-name">${esc(g.title)}</span>
       </button>`;
     },
 
@@ -228,27 +243,20 @@
       const p = App.activeProfile();
       const pins = this.homePins();
       const g = App.game(App.S.heroId) || pins[0] || null;
-      const tiles = pins.length ?
-      pins.map((x) => this.tileHTML(x, p)).join('') : T
-      `<div class="empty" style="flex:1 1 auto"><span class="ic">${icon('library')}</span><div class="empty-title">Пока нет игр на главной</div><div class="empty-text">Добавьте игру вручную или обновите библиотеку — закреплённые игры появятся здесь.</div></div>`;
-      return T`<div class="home">
-        <section class="hero" id="hero">${this.heroHTML(g)}</section>
-        <section class="tiles-section">
-          <div class="row-head"><div class="row-title">Мои игры</div><div class="row-sub">Закреплено в профиле «${esc(p.name)}»: ${pins.length} · всего в библиотеке: ${(App.S.library.games || []).length}</div></div>
-          <div class="tiles-row" id="tiles-row">${tiles}</div>
-        </section>
-        <div class="promo-row">
-          <button type="button" class="promo-card promo-add" data-focus="promo-add" data-action="addLocal">
-            <span class="promo-icon">${icon('plus')}</span>
-            <span class="promo-text"><span class="promo-title">Добавить игру</span><span class="promo-sub">Свой .exe, .bat или .lnk — с обложкой и аргументами</span></span>
-            <span class="promo-arrow">${icon('chevronRight')}</span>
-          </button>
-          <button type="button" class="promo-card promo-refresh" data-focus="promo-refresh" data-action="refreshLibrary">
-            <span class="promo-icon">${icon('refresh')}</span>
-            <span class="promo-text"><span class="promo-title">Обновить библиотеку</span><span class="promo-sub">Найти установленные игры Epic Games и Steam</span></span>
-            <span class="promo-arrow">${icon('chevronRight')}</span>
-          </button>
-        </div>
+      const sel = Math.max(0, pins.findIndex((x) => g && x.id === g.id));
+      const tiles = pins.map((x, i) => this.tileHTML(x, p, i, sel)).join('');
+      const labelLeft = (sel === 0 ? 55 : 168) + 188;
+      const sysLeft = this.tileLeft(pins.length, sel);
+      const sysTiles = T`<button type="button" class="nv-tile nv-tile-sys nv-sys-dark" data-focus="promo-add" data-action="addLocal" aria-label="${esc(T("Добавить игру"))}" style="left:calc(${sysLeft} * var(--u)); z-index:1">
+          <span class="nv-tile-frame"></span><span class="nv-tile-sys-icon">${icon('plus')}</span>
+        </button>
+        <button type="button" class="nv-tile nv-tile-sys nv-sys-dark" data-focus="promo-refresh" data-action="refreshLibrary" aria-label="${esc(T("Обновить библиотеку"))}" style="left:calc(${sysLeft + 122} * var(--u)); z-index:1">
+          <span class="nv-tile-frame"></span><span class="nv-tile-sys-icon">${icon('refresh')}</span>
+        </button>`;
+      return T`<div class="home nv-home">
+        ${this.heroHTML(g)}
+        <div class="nv-tile-row"><div class="nv-tile-track" id="tiles-row">${tiles}${sysTiles}${pins.length ? '' : `<div class="empty" hidden></div>`}</div></div>
+        <div class="nv-row-label" id="row-label" style="left:calc(${labelLeft} * var(--u))">${esc(g ? g.title : T("Нет игр"))}</div>
       </div>`;
     },
 

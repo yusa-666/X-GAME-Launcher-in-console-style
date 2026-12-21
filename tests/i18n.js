@@ -56,7 +56,7 @@ async function run() {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.setDefaultTimeout(15000);
-    await page.waitForSelector('.tabs .tab-btn');
+    await page.waitForSelector('.nv-tabs .nv-tab');
     await page.waitForTimeout(400);
 
     const start = await page.evaluate(() => {
@@ -68,7 +68,7 @@ async function run() {
       return {
         lang: XB.I18n.lang,
         htmlLang: document.documentElement.lang,
-        tabs: document.querySelector('.tabs').innerText,
+        tabs: document.querySelector('.nv-tabs').innerText,
         hintHasDual: /glyph-dual/.test(hint) && /g-key/.test(hint) && /g-pad/.test(hint),
         padVisible: getComputedStyle(probe.querySelector('.g-pad-ps')).display,
         padIsSvg: Boolean(probe.querySelector('.g-pad-ps svg')),
@@ -186,14 +186,14 @@ async function run() {
     await page.waitForSelector('[data-focus="set-if-lang-ru"]');
     await page.click('[data-focus="set-if-lang-ru"]');
     await page.waitForFunction(() => window.XB && XB.I18n && XB.I18n.lang === 'ru' && document.documentElement.lang === 'ru', null, { timeout: 20000 });
-    await page.waitForSelector('.tabs .tab-btn');
+    await page.waitForSelector('.nv-tabs .nv-tab');
     await page.waitForTimeout(400);
     await page.waitForTimeout(300);
     const ru = await page.evaluate(() => ({
       lang: XB.I18n.lang,
       stored: localStorage.getItem('xpc.lang'),
       cfgLang: XB.App.S.config.settings.interface.language,
-      tabs: document.querySelector('.tabs').innerText,
+      tabs: document.querySelector('.nv-tabs').innerText,
     }));
     assert.equal(ru.lang, 'ru');
     assert.equal(ru.stored, 'ru');
@@ -205,14 +205,14 @@ async function run() {
     await page.waitForSelector('[data-focus="set-if-lang-en"]');
     await page.click('[data-focus="set-if-lang-en"]');
     await page.waitForFunction(() => window.XB && XB.I18n && XB.I18n.lang === 'en' && document.documentElement.lang === 'en', null, { timeout: 20000 });
-    await page.waitForSelector('.tabs .tab-btn');
+    await page.waitForSelector('.nv-tabs .nv-tab');
     await page.waitForTimeout(400);
     await page.waitForTimeout(300);
     const en = await page.evaluate(() => ({
       lang: XB.I18n.lang,
       stored: localStorage.getItem('xpc.lang'),
       cfgLang: XB.App.S.config.settings.interface.language,
-      tabs: document.querySelector('.tabs').innerText,
+      tabs: document.querySelector('.nv-tabs').innerText,
       body: document.body.innerText,
       title: document.title,
     }));

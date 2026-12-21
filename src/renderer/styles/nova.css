@@ -1480,3 +1480,83 @@ body {
 }
 .setup-hint + .setup-hint .who-key { background: transparent; box-shadow: inset 0 0 0 calc(2 * var(--px)) rgba(255, 255, 255, 0.75); color: #fff; }
 .setup-foot-note { display: none; }
+
+/* ==========================================================================
+   GLUE: X-GAME markup now carries NOVA (nv-*) classes. These rules neutralise
+   X-GAME's own layout for the converted elements so the verbatim NOVA
+   stylesheet governs, and fill the few gaps between the two DOMs.
+   ========================================================================== */
+
+/* The NOVA stage is full-screen: screens start at 0 and manage their own padding. */
+.view { top: 0; }
+.view-scroll { padding: calc(150 * var(--px)) calc(94 * var(--px)) calc(120 * var(--px)); }
+
+/* Home uses NOVA's composition. */
+.home.nv-home { display: block; height: 100%; padding: 0; gap: 0; justify-content: flex-start; }
+
+/* Top bar: right cluster in a row (NOVA positions its icons by id; X-GAME uses classes). */
+.nv-top-right {
+  position: absolute;
+  top: calc(32 * var(--px));
+  right: calc(230 * var(--px));
+  left: auto; bottom: auto; inset: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(38 * var(--px));
+  pointer-events: none;
+}
+.nv-top-right .nv-top-ic { position: relative; pointer-events: auto; }
+.nv-clock { pointer-events: none; }
+.nv-clock #clock { font-size: calc(42 * var(--px)); font-weight: 300; letter-spacing: 0.012em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nv-clock #date { display: none; }
+.nv-top-avatar .nv-avatar-box .avatar { width: 100%; height: 100%; border-radius: inherit; }
+.nv-top-avatar .nv-avatar-box .avatar svg { width: 100%; height: 100%; display: block; }
+
+/* Tile extras that X-GAME keeps inside NOVA's tiles. */
+.nv-tile .tile-fav { top: calc(8 * var(--px)); right: calc(8 * var(--px)); width: calc(26 * var(--px)); height: calc(26 * var(--px)); }
+.nv-tile .tile-fav .ic { width: calc(14 * var(--px)); height: calc(14 * var(--px)); }
+.nv-tile .nv-tile-sys-icon { font-size: calc(22 * var(--px)); font-weight: 600; letter-spacing: -0.01em; }
+.nv-tile.nv-selected .nv-tile-sys-icon { font-size: calc(30 * var(--px)); }
+
+/* NOVA sizes #app as a centred 16:9 stage; X-GAME already scales the whole
+   window proportionally, so the stage rule is neutralised and #app keeps
+   filling the window. */
+#app {
+  position: absolute;
+  inset: 0;
+  left: 0; top: 0;
+  width: auto; height: auto;
+  transform: none;
+  font-size: inherit;
+  line-height: 1.3;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Fixes after the first NOVA-class pass. */
+.nv-top-right {
+  inset: auto;
+  top: calc(32 * var(--px));
+  right: calc(230 * var(--px));
+}
+.nv-tab.focused { outline: none !important; box-shadow: none !important; }
+.nv-game-logo .nv-l-eyebrow {
+  font-family: "Open Sans", sans-serif;
+  font-size: 0.22em;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: 0.34em;
+  display: block;
+  text-shadow: none;
+}
+.nv-game-logo .nv-l-main { display: block; }
+.nv-info-art { background-color: #0c0f16; }
+.nv-tile.nv-selected .tile-fav { top: calc(12 * var(--px)); right: calc(12 * var(--px)); }
+
+.nv-status-pills { display: flex; align-items: center; gap: calc(38 * var(--px)); }
+.nv-status-pills .nv-top-ic { position: relative; }
+
+/* Keep Settings content below the always-visible top bar. */
+.app.tab-settings .view { padding-top: calc(146 * var(--px)); }

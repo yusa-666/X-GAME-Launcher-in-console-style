@@ -42,7 +42,7 @@
     },
 
     clearVisual() {
-      if (this.currentEl) this.currentEl.classList.remove('focused');
+      if (this.currentEl) this.currentEl.classList.remove('focused', 'nv-focus');
     },
 
     ensureVisible(el) {
@@ -107,9 +107,9 @@
         if (!els.length) return;
         el = els.find((e) => this.keyOf(e) === lyr.key) || els[0];
       }
-      if (this.currentEl && this.currentEl !== el) this.currentEl.classList.remove('focused');
+      if (this.currentEl && this.currentEl !== el) this.currentEl.classList.remove('focused', 'nv-focus');
       this.currentEl = el;
-      el.classList.add('focused');
+      el.classList.add('focused', 'nv-focus');
       lyr.key = this.keyOf(el);
       if (scroll) this.ensureVisible(el);
       if (sound) Sound.play('move');
@@ -159,7 +159,7 @@
         layer.key = target ? wanted : null;
         return;
       }
-      if (this.currentEl) this.currentEl.classList.remove('focused');
+      if (this.currentEl) this.currentEl.classList.remove('focused', 'nv-focus');
       this.currentEl = null;
       if (target) {
         this.focusEl(target, { sound: false, scroll: true, layer });
@@ -173,9 +173,9 @@
       const layer = this.top();
       if (!layer) return;
       document.querySelectorAll('.focused').forEach((n) => {
-        if (n !== this.currentEl) n.classList.remove('focused');
+        if (n !== this.currentEl) n.classList.remove('focused', 'nv-focus');
       });
-      if (this.currentEl && layer.root.contains(this.currentEl)) this.currentEl.classList.add('focused');
+      if (this.currentEl && layer.root.contains(this.currentEl)) this.currentEl.classList.add('focused', 'nv-focus');
     },
 
     /** Navigation zone of an element (top bar vs page content). Overlays have no zones. */

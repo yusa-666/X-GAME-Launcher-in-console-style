@@ -1145,6 +1145,9 @@
  "Аудиофайлы": "Audio files",
  "Поддерживаются MP3, WAV, OGG, FLAC, M4A, AAC и Opus": "Supported formats: MP3, WAV, OGG, FLAC, M4A, AAC and Opus",
  "Некорректный аудиофайл": "Invalid audio file",
- "Файл слишком большой (максимум 40 МБ)": "File is too large (maximum 40 MB)"
+ "Файл слишком большой (максимум 40 МБ)": "File is too large (maximum 40 MB)",
+ "Геймерскор": "Gamerscore",
+ "Игр в библиотеке": "Games in library",
+ "Нет игр": "No games"
 };
 });

@@ -484,6 +484,8 @@
       const view = document.getElementById('view');
       if (!view) return;
       const tab = this.S.tab;
+      const appEl = document.getElementById('app');
+      if (appEl) appEl.dataset.screen = tab === 'home' ? 'home' : tab === 'settings' ? 'settings' : 'app';
       view.className = 'view ' + (tab === 'home' ? 'view-home' : 'view-scroll');
       view.innerHTML = XB.Views.renderTab(tab);
       this.wireFallbacks(view);
@@ -516,7 +518,10 @@
       const changed = this.S.tab !== tab;
       this.S.tab = tab;
       const appEl = document.getElementById('app');
-      if (appEl) appEl.classList.toggle('tab-settings', tab === 'settings');
+      if (appEl) {
+        appEl.classList.toggle('tab-settings', tab === 'settings');
+        appEl.dataset.screen = tab === 'home' ? 'home' : tab === 'settings' ? 'settings' : 'app';
+      }
       Sound.play(changed ? 'tab' : 'select');
       const layer = Focus.layer('base');
       this.renderTopbar();
