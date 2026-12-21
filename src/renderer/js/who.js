@@ -6,9 +6,6 @@
   const Sound = () => XB.Sound || XB.sound;
   const api = () => window.xbox;
 
-  const PLUS_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 16v32M16 32h32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
-  const GUEST_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M14 52c2-10 9-16 18-16s16 6 18 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
-
   function profiles() {
     const cfg = App().S.config;
     return cfg && Array.isArray(cfg.profiles) ? cfg.profiles : [];
@@ -16,33 +13,47 @@
 
   function greeting() {return App().greeting();}
 
+  const nv = (name) => XB.nvIcon ? XB.nvIcon(name) : XB.icon(name);
+
   function clockText() {
     const d = new Date();
-    return d.toLocaleTimeString((XB.I18n && XB.I18n.lang === 'en' ? 'en-US' : 'ru-RU'), { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString((XB.I18n && XB.I18n.lang === 'en' ? 'en-US' : 'ru-RU'), { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
-  function dateText() {
-    const d = new Date();
-    return d.toLocaleDateString((XB.I18n && XB.I18n.lang === 'en' ? 'en-US' : 'ru-RU'), { weekday: 'long', day: 'numeric', month: 'long' });
+  /** Deterministic star field for the login backdrop (same seed as the NOVA design). */
+  function particlesHTML() {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let html = '';
+    for (let i = 0; i < 86; i++) {
+      const x = rnd() * 100;
+      const y = 14 + rnd() * 70;
+      const s = 1.8 + rnd() * 9;
+      const o = (0.14 + rnd() * 0.66).toFixed(2);
+      const d = (rnd() * 7).toFixed(2);
+      const dur = (4 + rnd() * 6).toFixed(2);
+      const c = rnd() > 0.35 ? '#ffd9a8' : '#cfe0ff';
+      html += `<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:calc(${s.toFixed(2)} * var(--u));height:calc(${s.toFixed(2)} * var(--u));color:${c};background:${c};opacity:${o};animation-delay:-${d}s;animation-duration:${dur}s"></i>`;
+    }
+    return html;
   }
 
-  function cardHTML(p, i, activeId) {
-    const avatars = XB.avatars;
-    const isLast = p.id === activeId;
-    const pic = avatars ? avatars.render(p.avatar, p.accent, 'who-pic-av') : '';
-    return `<button type="button" class="who-card${isLast ? ' who-last' : ''}" style="--accent:${esc(p.accent)};--i:${i}"
-        data-focus="who-${esc(p.id)}" data-action="whoPick" data-arg="${esc(p.id)}" ${isLast ? 'data-autofocus' : ''}>
-        <span class="who-pic"><span class="who-ring"></span>${pic}</span>
-        <span class="who-name">${esc(p.name)}</span>
-        <span class="who-sub">${isLast ? T("<i></i>Последний вход") : esc(p.tag)}</span>
-      </button>`;
+  const WHO_SLOT = 356;
+
+  function padHTML() {
+    return `<span class="nv-who-pad"><span class="nv-pad-num">1</span><span class="nv-pad-ic">${nv('accessories')}</span></span>`;
   }
 
-  function tileHTML(key, action, svg, name, sub, i) {
-    return `<button type="button" class="who-card who-extra" style="--i:${i}" data-focus="${key}" data-action="${action}">
-        <span class="who-pic who-pic-extra"><span class="who-ring"></span>${svg}</span>
-        <span class="who-name">${esc(name)}</span>
-        <span class="who-sub">${esc(sub)}</span>
+  function entryHTML(entry) {
+    const tone = entry.tone ? ` nv-tone-${entry.tone}` : '';
+    const opts = entry.options
+      ? `<span class="nv-who-opts" data-action="whoCustomize"><span class="nv-ic-wrap">${nv('customise')}</span>${esc(T("Настроить"))}</span>`
+      : '<span class="nv-who-opts"></span>';
+    return `<button type="button" class="nv-who-user${entry.add ? ' nv-who-add' : ''}${tone}" data-focus="${esc(entry.key)}" data-action="${entry.action}"${entry.arg ? ` data-arg="${esc(entry.arg)}"` : ''} role="option">
+        ${entry.pad === false ? '<span class="nv-who-pad"></span>' : padHTML()}
+        <span class="nv-who-ava-wrap"><span class="nv-who-ava"><span class="nv-who-ava-in">${entry.avatar}</span></span></span>
+        <span class="nv-who-name">${esc(entry.name)}</span>
+        ${opts}
       </button>`;
   }
 
@@ -50,27 +61,30 @@
     const list = profiles();
     const cfg = App().S.config || {};
     const activeId = cfg.activeProfileId;
-    const cards = list.map((p, i) => cardHTML(p, i, activeId)).join('');
-    const n = list.length;
-    const extras = tileHTML('who-add', 'whoAdd', PLUS_SVG, T("Добавить"), T("Новый профиль"), n) + (
-    list.some((p) => /guest/i.test(p.tag || '')) ? '' : tileHTML('who-guest', 'whoGuest', GUEST_SVG, T("Гость"), T("Без сохранения настроек"), n + 1));
-    const version = String(App().S.app && App().S.app.version || '').replace('-', ' ');
-    return T`<div class="who-screen${params && params.dismissable ? ' who-dismissable' : ''}">
-        <div class="who-bg" aria-hidden="true"></div>
-        <header class="who-top">
-          <div class="who-brand"><span class="who-logo"></span><span class="brand-word">X-GAME</span></div>
-          <div class="who-clock"><div class="who-time" id="who-time">${esc(clockText())}</div><div class="who-date" id="who-date">${esc(dateText())}</div></div>
-        </header>
-        <section class="who-main">
-          <h1 class="who-title">Кто играет?</h1>
-          <div class="who-row" data-nav-scope="who">${cards}${extras}</div>
-        </section>
-        <footer class="who-hints">
-          <span class="who-hint"><b class="who-key">✕</b><span>Выбрать</span></span>
-          <span class="who-hint"><b class="who-key">□</b><span>Настроить профиль</span></span>
-          ${params && params.dismissable ? T("<span class=\"who-hint\"><b class=\"who-key\">○</b><span>Назад</span></span>") : ''}
-          <span class="who-ver">v${esc(version)}</span>
-        </footer>
+    const entries = [{ add: true, key: 'who-add', action: 'whoAdd', name: T("Добавить"), pad: false, avatar: nv('plus') }];
+    list.forEach((p) => entries.push({
+      key: `who-${p.id}`,
+      action: 'whoPick',
+      arg: p.id,
+      name: p.name,
+      options: true,
+      avatar: XB.avatars ? XB.avatars.render(p.avatar, p.accent) : nv('face')
+    }));
+    if (!list.some((p) => /guest/i.test(p.tag || ''))) {
+      entries.push({ key: 'who-guest', action: 'whoGuest', name: T("Гость"), tone: 'slate', avatar: nv('face') });
+    }
+    const active = entries.findIndex((e) => e.arg === activeId);
+    const start = active >= 0 ? active : entries.length > 1 ? 1 : 0;
+    return `<div class="nv-who${params && params.dismissable ? ' nv-who-dismissable' : ''}">
+        <div class="nv-who-bg" aria-hidden="true"><i class="nv-who-glow"></i><i class="nv-who-beam"></i><div class="nv-who-particles">${particlesHTML()}</div><i class="nv-who-noise"></i></div>
+        <div class="nv-who-clock" id="who-clock">${esc(clockText())}</div>
+        <div class="nv-who-center">
+          <h1 class="nv-who-title">${esc(T("С возвращением в X-GAME"))}</h1>
+          <p class="nv-who-sub">${esc(T("Кто играет?"))}</p>
+          <div class="nv-who-row" role="listbox" aria-label="${esc(T("Профили"))}" style="transform:translateX(calc(${-(start * WHO_SLOT + WHO_SLOT / 2)} * var(--u)))">${entries.map(entryHTML).join('')}</div>
+        </div>
+        <button type="button" class="nv-who-power" data-focus="who-power" data-action="whoPower" aria-label="${esc(T("Питание"))}">${nv('power')}</button>
+        <div class="nv-who-hint"><span class="nv-hint-key">✕</span>${esc(T("Выбрать"))}</div>
       </div>`;
   }
 
@@ -87,7 +101,6 @@
       if (this.isOpen()) return Promise.resolve(null);
       const activeId = App().S.config && App().S.config.activeProfileId;
       O.open('who', { dismissable: Boolean(opts.dismissable) }, activeId ? `who-${activeId}` : null);
-      XB.Focus.currentEl?.scrollIntoView({ block: 'nearest', inline: 'center' });
       document.getElementById('app')?.classList.add('who-active');
       this._startClock();
       this._hook();
@@ -129,11 +142,21 @@
       clearInterval(this._timer);
       this._timer = setInterval(() => {
         if (!this.isOpen()) {clearInterval(this._timer);return;}
-        const t = document.getElementById('who-time');
-        const d = document.getElementById('who-date');
+        const t = document.getElementById('who-clock');
         if (t) t.textContent = clockText();
-        if (d) d.textContent = dateText();
       }, 5000);
+    },
+
+    /** Keeps the NOVA carousel centred and the selected user enlarged. */
+    onFocus(el) {
+      const user = el && el.closest ? el.closest('.nv-who-user') : null;
+      const row = user && user.parentElement;
+      if (!row || !row.classList.contains('nv-who-row')) return;
+      const users = Array.from(row.querySelectorAll('.nv-who-user'));
+      const idx = users.indexOf(user);
+      if (idx < 0) return;
+      users.forEach((u, i) => u.classList.toggle('nv-sel', i === idx));
+      row.style.transform = `translateX(calc(${-(idx * WHO_SLOT + WHO_SLOT / 2)} * var(--u)))`;
     },
 
     async _finish(profileId) {
@@ -159,7 +182,7 @@
       const A0 = App();
       const p = profiles().find((x) => x.id === profileId);
       if (!p) return;
-      const card = document.querySelector(`.who-card[data-arg="${CSS.escape(profileId)}"]`);
+      const card = document.querySelector(`.nv-who-user[data-arg="${CSS.escape(profileId)}"]`);
       if (card) card.classList.add('who-chosen');
       try {Sound().play('select');} catch {/* ignore */}
       let res = null;
@@ -231,6 +254,15 @@
       className: 'layer-fullscreen',
       initial: null,
       render(root, params) {return renderWho(root, params);},
+      afterRender(root) {
+        root.querySelectorAll('.nv-who-user').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            const F = XB.Focus;
+            if (!F || F.top() !== F.layer('who') || F.currentEl === el) return;
+            F.focusEl(el, { sound: false, scroll: false });
+          });
+        });
+      },
       onBack(params) {
         if (params && params.dismissable) {
           try {Sound().play('back');} catch {/* ignore */}
@@ -248,6 +280,13 @@
     whoPick(id) {return Who.pick(id);},
     whoAdd() {return Who.add();},
     whoGuest() {return Who.guest();},
-    whoOpen() {return Who.open({ dismissable: true });}
+    whoOpen() {return Who.open({ dismissable: true });},
+    whoCustomize() {return Who.customize();},
+    whoPower() {
+      const O = XB.Overlays;
+      if (!O) return;
+      try {Sound().play('open');} catch {/* ignore */}
+      O.open('cc', {}, 'cc-home');
+    }
   });
 })();

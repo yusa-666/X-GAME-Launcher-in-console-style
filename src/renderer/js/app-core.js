@@ -593,6 +593,10 @@
         if (XB.Overlays && XB.Overlays.ccOnFocus) XB.Overlays.ccOnFocus(el);
         return;
       }
+      if (layerId === 'who') {
+        if (XB.Who && XB.Who.onFocus) XB.Who.onFocus(el);
+        return;
+      }
       if (layerId === 'base' && el) {
         const f = el.dataset.focus || '';
         if (Focus.scopeOf(el) === 'content' && f) this._lastContentKey = f;

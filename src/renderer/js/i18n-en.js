@@ -1177,6 +1177,9 @@
  "Добавить игру": "Add game",
  "Обновить библиотеку": "Refresh library",
  "Подробнее": "Details",
- "Обложка": "Cover"
+ "Обложка": "Cover",
+ "С возвращением в X-GAME": "Welcome Back to X-GAME",
+ "Кто играет?": "Who's playing?",
+ "Профили": "Profiles"
 };
 });

@@ -1568,3 +1568,33 @@ body {
   border-radius: calc(12 * var(--px));
 }
 .nv-ccp-avatar .avatar svg { width: 100%; height: 100%; display: block; }
+
+/* ==========================================================================
+   WHO'S PLAYING (NOVA login) rendered as an overlay
+   ========================================================================== */
+.layer-who .nv-who {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+.who-leaving .nv-who { animation: who-in 0.4s ease-in reverse both; }
+.nv-who-ava-in { overflow: hidden; }
+.nv-who-ava-in .avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.nv-who-ava-in .avatar svg { width: 100%; height: 100%; display: block; }
+.nv-who-opts { cursor: pointer; }
+.nv-who-hint { pointer-events: none; }
+.nv-who-row:has(.who-chosen) .nv-who-user:not(.who-chosen) { opacity: 0.25; }
+/* NOVA rings the avatar, never the whole user card. */
+.nv-who .nv-who-user.focused {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.nv-who .nv-who-power.focused {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 calc(2.5 * var(--px)) rgba(255, 255, 255, 0.85) !important;
+}
