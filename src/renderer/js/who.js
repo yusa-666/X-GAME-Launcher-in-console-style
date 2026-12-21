@@ -47,7 +47,7 @@
   function entryHTML(entry) {
     const tone = entry.tone ? ` nv-tone-${entry.tone}` : '';
     const opts = entry.options
-      ? `<span class="nv-who-opts" data-action="whoCustomize"><span class="nv-ic-wrap">${nv('customise')}</span>${esc(T("Настроить"))}</span>`
+      ? `<span class="nv-who-opts" data-action="whoCustomize"><span class="nv-ic-wrap">${nv('customise')}</span>${esc(T("Опции"))}</span>`
       : '<span class="nv-who-opts"></span>';
     return `<button type="button" class="nv-who-user${entry.add ? ' nv-who-add' : ''}${tone}" data-focus="${esc(entry.key)}" data-action="${entry.action}"${entry.arg ? ` data-arg="${esc(entry.arg)}"` : ''} role="option">
         ${entry.pad === false ? '<span class="nv-who-pad"></span>' : padHTML()}
@@ -61,7 +61,7 @@
     const list = profiles();
     const cfg = App().S.config || {};
     const activeId = cfg.activeProfileId;
-    const entries = [{ add: true, key: 'who-add', action: 'whoAdd', name: T("Добавить"), pad: false, avatar: nv('plus') }];
+    const entries = [{ add: true, key: 'who-add', action: 'whoAdd', name: T("Добавить пользователя"), pad: false, avatar: nv('plus') }];
     list.forEach((p) => entries.push({
       key: `who-${p.id}`,
       action: 'whoPick',
@@ -157,6 +157,25 @@
       if (idx < 0) return;
       users.forEach((u, i) => u.classList.toggle('nv-sel', i === idx));
       row.style.transform = `translateX(calc(${-(idx * WHO_SLOT + WHO_SLOT / 2)} * var(--u)))`;
+    },
+
+    /** Directional navigation: the user row clamps, power sits below it. */
+    resolve(cur, dir) {
+      const user = cur.closest ? cur.closest('.nv-who-user') : null;
+      const power = cur.closest ? cur.closest('.nv-who-power') : null;
+      const users = Array.from(document.querySelectorAll('.layer-who .nv-who-user'));
+      if (power) {
+        if (dir === 'up' || dir === 'left' || dir === 'right') return users.find((u) => u.classList.contains('nv-sel')) || users[0] || false;
+        return false;
+      }
+      if (!user) return null;
+      if (dir === 'left' || dir === 'right') {
+        const i = users.indexOf(user) + (dir === 'left' ? -1 : 1);
+        return i >= 0 && i < users.length ? users[i] : false;
+      }
+      if (dir === 'down') return document.querySelector('.layer-who .nv-who-power') || false;
+      if (dir === 'up') return false;
+      return null;
     },
 
     async _finish(profileId) {

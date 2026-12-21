@@ -1180,6 +1180,9 @@
  "Обложка": "Cover",
  "С возвращением в X-GAME": "Welcome Back to X-GAME",
  "Кто играет?": "Who's playing?",
- "Профили": "Profiles"
+ "Профили": "Profiles",
+ "Параметры": "Options",
+ "Опции": "Options",
+ "Добавить пользователя": "Add User"
 };
 });

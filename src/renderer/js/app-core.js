@@ -635,6 +635,7 @@
     resolver(cur, dir, els, layer) {
       if (!layer || !cur) return null;
       if (layer.id === 'cc') return Overlays.ccResolve(cur, dir);
+      if (layer.id === 'who') return XB.Who && XB.Who.resolve ? XB.Who.resolve(cur, dir) : null;
       if (layer.id !== 'base') return null;
       const f = cur.dataset.focus || '';
       const tab = this.S.tab;
@@ -645,6 +646,11 @@
       // ----- Top bar: horizontal only inside the bar; down returns to the content, up stops -----
       if (scope === 'topbar') {
         if (dir === 'up') return false;
+        if (dir === 'down' && tab === 'home') {
+          const row = this.navVisible(view ? view.querySelector('#tiles-row') : null);
+          const sel = this.S.heroId ? row.find((e) => Focus.keyOf(e) === `tile-${this.S.heroId}`) : null;
+          return sel || row[0] || false;
+        }
         if (dir === 'down') {
           const content = this.navVisible(view);
           const last = this._lastContentKey ? content.find((e) => Focus.keyOf(e) === this._lastContentKey) : null;
@@ -702,30 +708,33 @@
         }
       }
 
-      // ----- Home: hero buttons, tiles row and promo row -----
+      // ----- Home: top bar <-> tile row <-> hero actions (NOVA zones) -----
       if (tab === 'home') {
+        const heroKeys = ['hero-primary', 'hero-details', 'hero-appearance'];
+        const heroEls = heroKeys.map((k) => view.querySelector(`[data-focus="${k}"]`)).filter(Boolean);
+        const rowEls = this.navVisible(view.querySelector('#tiles-row'));
         const selectedKey = this.S.heroId ? `tile-${this.S.heroId}` : null;
         const selectedTile = selectedKey ? view.querySelector(`#tiles-row [data-focus="${cssEsc(selectedKey)}"]`) : null;
-        const firstTile = view.querySelector('#tiles-row [data-focus]');
-        if (f.startsWith('tile-')) {
-          if (dir === 'up') return view.querySelector('#hero [data-focus="hero-primary"]') || false;
+        const firstTile = rowEls[0] || null;
+        if (heroKeys.includes(f)) {
+          if (dir === 'up') return selectedTile || firstTile || false;
+          if (dir === 'down') return false;
           if (horizontal) {
-            const tiles = this.navVisible(view.querySelector('#tiles-row'));
-            const idx = tiles.indexOf(cur);
+            const idx = heroEls.indexOf(cur);
+            const ni = idx + (dir === 'left' ? -1 : 1);
+            return ni >= 0 && ni < heroEls.length ? heroEls[ni] : false;
+          }
+          return false;
+        }
+        if (f.startsWith('tile-') || f.startsWith('promo-')) {
+          if (dir === 'up') return layer.root.querySelector(`[data-focus="tab-${tab}"]`) || false;
+          if (dir === 'down') return heroEls[0] || false;
+          if (horizontal) {
+            const idx = rowEls.indexOf(cur);
             if (dir === 'left' && idx <= 0) return false;
-            if (dir === 'right' && idx >= tiles.length - 1) return false;
+            if (dir === 'right' && idx >= rowEls.length - 1) return false;
             return null; // neighbouring tile in the same row
           }
-        }
-        if ((f === 'hero-primary' || f === 'hero-details' || f === 'hero-appearance') && dir === 'down') {
-          return selectedTile || firstTile || false;
-        }
-        if (f.startsWith('promo-') && horizontal) {
-          const promos = this.navVisible(view.querySelector('.promo-row'));
-          const idx = promos.indexOf(cur);
-          if (dir === 'left' && idx <= 0) return false;
-          if (dir === 'right' && idx >= promos.length - 1) return false;
-          return null;
         }
       }
 

@@ -1672,3 +1672,6 @@ body {
 .nv-set-row.danger .nv-r-label { color: #ff9aa0; }
 .nv-set-row .nv-r-right .filter-chip { height: calc(48 * var(--px)); }
 .nv-set-rows .set-card { padding-bottom: calc(18 * var(--px)); }
+
+/* X-GAME keeps its top bar, so NOVA's top-right toast starts below it. */
+.toasts { top: calc(150 * var(--px)); }
